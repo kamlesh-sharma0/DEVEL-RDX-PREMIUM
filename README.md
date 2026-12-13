@@ -28,6 +28,10 @@ connect API for the mod client.
   readable), then the bot creates the account. Usernames can be changed later
   from the bot and the old keys follow the new name. A creator cannot redeem
   their own code. Panel and bot referrals stay separate.
+- Anyone with owner role can make another person a full owner: **Users →
+  👑 MAKE OWNER**, send the Chat ID, and that person gets owner level with
+  Referral, Users, Broadcast and the same MAKE OWNER option. The main bot
+  owner and your own Chat ID are protected from Delete User.
 - Owner-only Telegram card in Settings (`settings#telegram`) and a Telegram
   logo link in the header connect the owner's Chat ID. No other role sees it.
 - The panel referral page follows the same roles: owner creates any level,
@@ -37,9 +41,10 @@ connect API for the mod client.
   `develuser1D4B5bKkVF` for a 1-day key, and every key can still be custom.
 - A person who never registered on the panel can still use the bot once the
   owner grants permission; the bot creates a hidden wallet account for them.
-- In the bot menu, referral creation is available to every approved user,
-  while user management and broadcast stay visible only to the bot owner.
-  The panel header keeps its owner-only Telegram controls.
+- In the bot menu, role controls follow the account level: owner role gets
+  Referral, Users (add / make owner / delete) and Broadcast, admin gets
+  reseller referrals only, and reseller gets no referral button. The panel
+  header keeps its owner-only Telegram controls.
 - Owner-only **Broadcast** sends one message to every approved chat, and every
   incoming bot message is copied to the owner chat (`8607810430` by default).
 - Inline bot menu: buttons stay under their own message instead of covering

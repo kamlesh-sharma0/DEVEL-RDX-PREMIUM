@@ -154,8 +154,8 @@ class TelegramBot
                 return;
             }
 
-            // Owner replied to the broadcast prompt with the message to send.
-            if ($this->isOwner() && $this->isBroadcastPromptReply()) {
+            // Any owner-role account can send a broadcast.
+            if ($this->accountLevel() === 1 && $this->isBroadcastPromptReply()) {
                 $this->broadcast($this->text);
 
                 return;
@@ -168,9 +168,15 @@ class TelegramBot
                 return;
             }
 
-            if ($this->isOwner()) {
+            if ($this->accountLevel() === 1) {
                 if ($this->isPromptReply('NEWUSER')) {
                     $this->grantUserFromInput($this->text);
+
+                    return;
+                }
+
+                if ($this->isPromptReply('OWNERUSER')) {
+                    $this->makeOwnerFromInput($this->text);
 
                     return;
                 }
@@ -296,8 +302,8 @@ class TelegramBot
                     break;
 
                 case 'permnew':
-                    if (! $this->isOwner()) {
-                        $this->reply('❌ Sirf owner permission de sakta hai.');
+                    if ($this->accountLevel() !== 1) {
+                        $this->reply('❌ Sirf owner role naya user add kar sakta hai.');
                         break;
                     }
 
@@ -312,8 +318,8 @@ class TelegramBot
                     break;
 
                 case 'permrm':
-                    if (! $this->isOwner()) {
-                        $this->reply('❌ Sirf owner permission hata sakta hai.');
+                    if ($this->accountLevel() !== 1) {
+                        $this->reply('❌ Sirf owner role user delete kar sakta hai.');
                         break;
                     }
 
@@ -326,9 +332,25 @@ class TelegramBot
                     );
                     break;
 
+                case 'permowner':
+                    if ($this->accountLevel() !== 1) {
+                        $this->reply('❌ Sirf owner role naya owner bana sakta hai.');
+                        break;
+                    }
+
+                    $this->reply(
+                        "👑 <b>MAKE OWNER</b>\n\n"
+                        . "OWNERUSER\n\n"
+                        . "Jise bot owner banana hai uski Chat ID bhejo.\n"
+                        . "Example: <code>8607810430</code>\n\n"
+                        . "Uske paas Referral, Users, Broadcast aur naye owner banane ka pura access aa jayega.",
+                        ['reply_markup' => ['force_reply' => true, 'input_field_placeholder' => 'Chat ID']]
+                    );
+                    break;
+
                 case 'broadcast':
-                    if (! $this->isOwner()) {
-                        $this->reply('❌ Sirf owner broadcast kar sakta hai.');
+                    if ($this->accountLevel() !== 1) {
+                        $this->reply('❌ Sirf owner role broadcast kar sakta hai.');
                         break;
                     }
 
@@ -628,8 +650,8 @@ class TelegramBot
      */
     private function broadcast(string $message): void
     {
-        if (! $this->isOwner()) {
-            $this->reply('❌ Sirf owner broadcast kar sakta hai.');
+        if ($this->accountLevel() !== 1) {
+            $this->reply('❌ Sirf owner role broadcast kar sakta hai.');
 
             return;
         }
@@ -982,13 +1004,11 @@ class TelegramBot
             : '❓ Madad';
 
         $level = $this->accountLevel();
-        $roleLine = $this->isOwner()
-            ? "Owner controls: 🎁 Referral, 👥 Users, 📢 Broadcast."
-            : ($level === 1
-                ? "Owner role: 🎁 Referral aur 👥 Users available hain."
-                : ($level === 2
-                    ? "Admin role: 🎁 Referral sirf Reseller ka bana sakte ho."
-                    : "Neeche ke buttons dabao."));
+        $roleLine = $level === 1
+            ? "Owner role: 🎁 Referral, 👥 Users, 📢 Broadcast aur 👑 naya owner banane ka access hai."
+            : ($level === 2
+                ? "Admin role: 🎁 Referral sirf Reseller ka bana sakte ho."
+                : "Neeche ke buttons dabao.");
 
         $text = $heading . "\n\n"
             . 'Aapka Chat ID: <code>' . $this->h($this->telegramId) . "</code>\n"
@@ -1142,14 +1162,13 @@ class TelegramBot
 
         $lines[] = $this->divider;
         $lines[] = 'Permission ka matlab: bot chala sakta hai, panel signup ki zarurat nahi.';
-        if (! $this->isOwner()) {
-            $lines[] = 'Ye list sirf dekhne ke liye hai.';
-        }
+        $lines[] = 'Owner role user add/delete aur naya owner bana sakta hai.';
 
         $buttons = [];
-        if ($this->isOwner()) {
+        if ($this->accountLevel() === 1) {
             $buttons = [
                 [['text' => 'ADD NEW USER', 'callback_data' => 'permnew']],
+                [['text' => '👑 MAKE OWNER', 'callback_data' => 'permowner']],
                 [['text' => 'DELETE USER', 'callback_data' => 'permrm']],
             ];
         }
@@ -1304,12 +1323,61 @@ class TelegramBot
         );
     }
 
+    /**
+     * Owner/owner-role sends a Chat ID and that person becomes a full owner.
+     */
+    private function makeOwnerFromInput(string $text): void
+    {
+        $chatId = trim($text);
+
+        if (! preg_match('/^\d{5,20}$/', $chatId)) {
+            $this->reply('❌ Sirf numeric Chat ID bhejo.');
+            return;
+        }
+
+        // Ten years of access basically means permanent owner access.
+        $user = $this->grantAccess($chatId, 3650, 0, null, 1);
+        if (! $user) {
+            $this->reply('❌ Owner save nahi hua. Chat ID check karo.');
+            return;
+        }
+
+        $this->reply(
+            "👑 <b>OWNER BAN GAYA</b>\n"
+            . $this->divider . "\n"
+            . '👤 Account: <b>' . $this->h((string) $user->username) . "</b>\n"
+            . '🆔 Chat ID: <code>' . $this->h($chatId) . "</code>\n"
+            . '🏅 Level: <b>Owner</b>\n'
+            . '📅 Expires: ' . $this->dateLabel($user->expiration_date) . "\n\n"
+            . 'Is user ke paas ab Referral, Users, Broadcast aur naye owner banane ka pura access hai.',
+            $this->keyboard()
+        );
+
+        $this->api->sendMessage($chatId,
+            "👑 <b>OWNER ACCESS MIL GAYA</b>\n"
+            . $this->divider . "\n"
+            . '👤 Account: <b>' . $this->h((string) $user->username) . "</b>\n"
+            . '🏅 Level: <b>Owner</b>\n\n'
+            . 'Ab bot kholo: Referral, Users, Broadcast aur naye owner banane ka access hai.'
+        );
+    }
+
     private function removeUserFromInput(string $text): void
     {
         $chatId = trim($text);
 
         if (! preg_match('/^\d{5,20}$/', $chatId)) {
             $this->reply('❌ Sirf numeric Chat ID bhejo.');
+            return;
+        }
+
+        if ($chatId === $this->ownerId) {
+            $this->reply('❌ Main bot owner ko delete nahi kar sakte.');
+            return;
+        }
+
+        if ($chatId === $this->telegramId) {
+            $this->reply('❌ Apna hi access delete nahi kar sakte.');
             return;
         }
 
@@ -2482,18 +2550,13 @@ class TelegramBot
 
         $level = $this->accountLevel();
 
-        if ($this->isOwner()) {
+        if ($level === 1) {
+            // Main owner and delegated owner-role accounts get full controls.
             $rows[] = [
                 ['text' => '🎁 Referral', 'callback_data' => 'ref'],
                 ['text' => '👥 Users', 'callback_data' => 'perm'],
             ];
             $rows[] = [['text' => '📢 Broadcast', 'callback_data' => 'broadcast']];
-        } elseif ($level === 1) {
-            // Owner-role account (not the bot owner): referrals + user list.
-            $rows[] = [
-                ['text' => '🎁 Referral', 'callback_data' => 'ref'],
-                ['text' => '👥 Users', 'callback_data' => 'perm'],
-            ];
         } elseif ($level === 2) {
             // Admin can only hand out reseller referrals.
             $rows[] = [['text' => '🎁 Referral', 'callback_data' => 'ref']];
