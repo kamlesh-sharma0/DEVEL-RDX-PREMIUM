@@ -452,7 +452,7 @@ class TelegramBot
     private function scoldInvalidCode(): void
     {
         $this->reply(
-            "GALI ME BSDK GALT CODE DE RAHA HAI OWNER KO MESSAGE KAR KE REFERAL CODE LE NHI TO TERI GAND MAR LUNGA\n\n"
+            "BSDK GALT CODE DE RAHA HAI OWNER KO MESSAGE KAR KE REFERAL CODE LE NHI TO TERI GAND MAR LUNGA\n\n"
             . '👑 Owner: @DEVEL_TEAMDARK'
         );
     }
