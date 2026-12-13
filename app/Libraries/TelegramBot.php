@@ -1231,13 +1231,9 @@ class TelegramBot
         }
 
         // Bot-only account. If the referral asked for a username, use it.
-        $username = $username !== null ? trim($username) : '';
+        $username = $username !== null ? ($this->normalizeUsername($username) ?? '') : '';
         if ($username === '') {
             $username = mb_substr('tg' . $chatId, 0, 25);
-        }
-
-        if (! preg_match('/^[A-Za-z0-9]{4,25}$/', $username)) {
-            return null;
         }
 
         $user = $this->db->table('users')->where('username', $username)->get()->getRow();
@@ -1391,9 +1387,10 @@ class TelegramBot
             $text .= 'REFCODE:' . $code . "\n\n";
         }
         $text .= "Apna username bhejo.\n"
-            . "✅ 4 se 25 letters/numbers\n"
-            . "❌ Space ya special character nahi\n\n"
-            . "Yahi naam panel aur key me use hoga. Baad me change kar sakte ho.";
+            . "✅ 1 se 25 characters\n"
+            . "✅ Letters, numbers, space, symbol — kuch bhi chalega\n"
+            . "❌ Sirf khali nahi hona chahiye\n\n"
+            . "Key me sirf letters/numbers use honge. Baad me change kar sakte ho.";
 
         $this->reply($text, [
             'reply_markup' => ['force_reply' => true, 'input_field_placeholder' => 'username'],
@@ -1415,8 +1412,9 @@ class TelegramBot
             $code = $match[1];
         }
 
-        if (! preg_match('/^[A-Za-z0-9]{4,25}$/', $name)) {
-            $this->reply("❌ Username 4-25 letters/numbers ka hona chahiye.\nDobara bhejo.");
+        $name = $this->normalizeUsername($text);
+        if ($name === null) {
+            $this->reply("❌ Username 1-25 characters ka hona chahiye aur khali nahi ho sakta.\nDobara bhejo.");
             $this->askUsername($code);
 
             return;
@@ -1464,7 +1462,7 @@ class TelegramBot
             return;
         }
 
-        if (strcasecmp((string) $user->username, $name) === 0) {
+        if (mb_strtolower((string) $user->username) === mb_strtolower($name)) {
             $this->reply('ℹ️ Yehi username pehle se hai. Koi naya bhejo.');
 
             return;
@@ -1511,6 +1509,39 @@ class TelegramBot
             . 'Ab nayi keys isi naam se banengi.',
             $this->keyboard()
         );
+    }
+
+    /**
+     * Bot usernames can be anything readable: letters, numbers, spaces,
+     * symbols and emoji. Only control characters are removed and the
+     * database column limit (25) is enforced.
+     */
+    private function normalizeUsername(string $text): ?string
+    {
+        $name = preg_replace('/[\x00-\x1F\x7F]/u', ' ', $text);
+        if ($name === null) {
+            return null;
+        }
+
+        $name = trim(preg_replace('/\s+/u', ' ', $name));
+        $len  = mb_strlen($name);
+
+        if ($len < 1 || $len > 25) {
+            return null;
+        }
+
+        return $name;
+    }
+
+    /**
+     * Keys are copied into loaders, so keep only letters/numbers in the
+     * username part. "Devel Boss" becomes "DevelBoss".
+     */
+    private function keyPrefix(string $username): string
+    {
+        $prefix = preg_replace('/[^A-Za-z0-9]/', '', $username);
+
+        return $prefix !== '' ? $prefix : 'RDX';
     }
 
     private function usernameTaken(string $name, int $ignoreUserId = 0): bool
@@ -2215,9 +2246,10 @@ class TelegramBot
     private function uniqueKey(string $username, int $hours = 0): string
     {
         $duration = $this->durationCode($hours);
+        $prefix   = $this->keyPrefix($username);
 
         for ($i = 0; $i < 8; $i++) {
-            $candidate = $username . $duration . random_string('alnum', 8);
+            $candidate = $prefix . $duration . random_string('alnum', 8);
             $exists    = $this->db->table('keys_code')->where('user_key', $candidate)->countAllResults();
             if (! $exists) {
                 return $candidate;

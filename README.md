@@ -18,9 +18,10 @@ connect API for the mod client.
 - Bot access is owner-controlled. The owner adds a Chat ID (days + balance),
   removes it, and can create bot-only referral links with a chosen duration,
   money and account level (owner / admin / reseller). Referrals are redeemed
-  with `/start CODE`; a new person first chooses their username, then the bot
-  creates the account. Usernames can be changed later from the bot and the
-  old keys follow the new name. Panel and bot referrals stay separate.
+  with `/start CODE`; a new person first chooses their username (letters,
+  numbers, spaces, symbols — anything readable), then the bot creates the
+  account. Usernames can be changed later from the bot and the old keys
+  follow the new name. Panel and bot referrals stay separate.
 - Owner-only Telegram card in Settings (`settings#telegram`) and a Telegram
   logo link in the header connect the owner's Chat ID. No other role sees it.
 - Panel keys use `<username><duration><random>`, for example
