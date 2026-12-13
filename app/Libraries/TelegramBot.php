@@ -302,7 +302,7 @@ class TelegramBot
                     }
 
                     $this->reply(
-                        "👥 <b>PERMISSION DO</b>\n\n"
+                        "👥 <b>ADD NEW USER</b>\n\n"
                         . "NEWUSER\n\n"
                         . "Format: <code>Chat ID  din  balance</code>\n"
                         . "Example: <code>8607810430 30 500</code>\n\n"
@@ -318,7 +318,7 @@ class TelegramBot
                     }
 
                     $this->reply(
-                        "🗑 <b>PERMISSION HATAO</b>\n\n"
+                        "🗑 <b>DELETE USER</b>\n\n"
                         . "REMOVEUSER\n\n"
                         . "Jis user ka Chat ID hatana hai wo bhejo.\n"
                         . "Is message ka reply karke bhejo.",
@@ -1149,8 +1149,8 @@ class TelegramBot
         $buttons = [];
         if ($this->isOwner()) {
             $buttons = [
-                [['text' => '➕ Permission do', 'callback_data' => 'permnew']],
-                [['text' => '🗑 Permission hatao', 'callback_data' => 'permrm']],
+                [['text' => 'ADD NEW USER', 'callback_data' => 'permnew']],
+                [['text' => 'DELETE USER', 'callback_data' => 'permrm']],
             ];
         }
 
