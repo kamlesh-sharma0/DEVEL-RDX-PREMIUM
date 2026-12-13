@@ -110,7 +110,7 @@
     #password {
         color: #F8FAFC !important;
         -webkit-text-fill-color: #F8FAFC !important;
-        caret-color: #FF2E4D !important;
+        caret-color: #2F80ED !important;
         font-weight: 600;
         letter-spacing: 0.3px;
     }
@@ -129,7 +129,7 @@
     #password:-webkit-autofill:hover,
     #password:-webkit-autofill:focus {
         -webkit-text-fill-color: #F8FAFC !important;
-        caret-color: #FF2E4D !important;
+        caret-color: #2F80ED !important;
         box-shadow: 0 0 0 1000px #07080D inset !important;
     }
 

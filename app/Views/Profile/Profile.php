@@ -385,7 +385,7 @@ $rst = $user->username;
            window.location = ("<?= site_url('dashboard') ?>");
                        }
     </script>
-    <link rel="stylesheet" href="<?= base_url('assets/css/rdx-theme.css?v=20261213') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/rdx-theme.css?v=20261214') ?>">
     </head>
     <body>
 <div class="card">

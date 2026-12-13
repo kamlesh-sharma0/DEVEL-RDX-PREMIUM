@@ -295,6 +295,11 @@
                         <li class="nav-item">
                             <a class="nav-link" href="<?= site_url('keys/generate') ?>"><i class="bi bi-plus-circle me-1"></i> Create Key</a>
                         </li>
+                        <?php if ((int) $user->level === 1) : ?>
+                        <li class="nav-item">
+                            <a class="nav-link" href="https://t.me/<?= esc(\App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDXPREMIUM_bot')) ?>" target="_blank" rel="noopener"><i class="bi bi-telegram me-1"></i> Bot Control</a>
+                        </li>
+                        <?php endif; ?>
                         <li class="nav-item">
                             <a class="nav-link" href="https://t.me/DEVEL_TEAMDARK" target="_blank" rel="noopener"><i class="bi bi-telegram me-1"></i> DM: @DEVEL_TEAMDARK</a>
                         </li>

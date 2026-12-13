@@ -80,6 +80,38 @@ if (! function_exists('telegram_ensure_schema')) {
             }
         }
 
+        // Bot-only referral codes. Owner creates them in Telegram and sets the
+        // days + starting balance that a new bot user should receive. These
+        // codes are never read by the website, so panel and bot referrals stay
+        // fully separate.
+        if (! $db->tableExists('telegram_referrals')) {
+            if ($isPostgres) {
+                $db->query(
+                    'CREATE TABLE IF NOT EXISTS telegram_referrals (
+                        code VARCHAR(16) PRIMARY KEY,
+                        days INTEGER NOT NULL DEFAULT 7,
+                        money INTEGER NOT NULL DEFAULT 0,
+                        created_by VARCHAR(64) DEFAULT NULL,
+                        used_by BIGINT DEFAULT NULL,
+                        used_at TIMESTAMP DEFAULT NULL,
+                        created_at TIMESTAMP DEFAULT NULL
+                    )'
+                );
+            } else {
+                $db->query(
+                    'CREATE TABLE IF NOT EXISTS telegram_referrals (
+                        code VARCHAR(16) PRIMARY KEY,
+                        days INT NOT NULL DEFAULT 7,
+                        money INT NOT NULL DEFAULT 0,
+                        created_by VARCHAR(64) DEFAULT NULL,
+                        used_by BIGINT DEFAULT NULL,
+                        used_at DATETIME DEFAULT NULL,
+                        created_at DATETIME DEFAULT NULL
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+                );
+            }
+        }
+
         $done = true;
     }
 }

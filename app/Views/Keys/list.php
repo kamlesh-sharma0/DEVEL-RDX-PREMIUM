@@ -3,7 +3,7 @@
 <?= $this->section('content') ?>
 <!-- Add Animate.css for animations -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-<?= link_tag('assets/css/keys-page.css') ?>
+<?= link_tag('assets/css/keys-page.css?v=20261214') ?>
 
 <!-- Keys Header -->
 <div class="keys-header mb-4">
@@ -28,13 +28,13 @@
         <div class="col-lg-12">
             <div class="card shadow-lg mb-5 animate__animated animate__fadeIn">
                 <div class="card-body p-0">
-                    <div class="p-4" style="background: linear-gradient(135deg, #1A0A10, #0B0D14); color: white; border-bottom: 1px solid rgba(255,46,77,.25);">
+                    <div class="p-4" style="background: linear-gradient(135deg, #081226, #0B0D14); color: white; border-bottom: 1px solid rgba(47,128,237,.25);">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h5 class="mb-0"><i class="bi bi-key me-2"></i> Registered Keys</h5>
                             </div>
                             <div class="d-flex align-items-center flex-wrap">
-                                <a class="btn btn-sm me-1 mb-1" style="background: linear-gradient(135deg,#FF2E4D,#C81E39); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 50px; border: none;" onclick='return deleteAllKey()' href="<?= site_url('keys/deleteKeys') ?>" input type='submit' value='deleteAllKey'>
+                                <a class="btn btn-sm me-1 mb-1" style="background: linear-gradient(135deg,#2F80ED,#1D4ED8); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 50px; border: none;" onclick='return deleteAllKey()' href="<?= site_url('keys/deleteKeys') ?>" input type='submit' value='deleteAllKey'>
                                     <i class="bi bi-trash-fill"></i> Delete All
                                 </a>
                                 
@@ -46,7 +46,7 @@
                                     <i class="bi bi-trash-fill"></i> Delete Unused
                                 </a>
                                 
-                                <a class="btn btn-sm me-1 mb-1" style="background: linear-gradient(135deg,#FF2E4D,#C81E39); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 50px; border: none;" href="<?= site_url('keys/generate') ?>">
+                                <a class="btn btn-sm me-1 mb-1" style="background: linear-gradient(135deg,#2F80ED,#1D4ED8); color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 50px; border: none;" href="<?= site_url('keys/generate') ?>">
                                     <i class="bi bi-plus-circle"></i> New Key
                                 </a>
                                 
@@ -186,7 +186,7 @@
             text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#FF2E4D',
+            confirmButtonColor: '#2F80ED',
             cancelButtonColor: '#d33',
             confirmButtonText: 'Yes, delete'
         }).then((result) => {
@@ -252,7 +252,7 @@
             text: "You won't be able to revert this!",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#FF2E4D',
+            confirmButtonColor: '#2F80ED',
             cancelButtonColor: '#d33',
             confirmButtonText: 'Yes, reset'
         }).then((result) => {

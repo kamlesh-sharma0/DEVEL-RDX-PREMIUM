@@ -81,4 +81,15 @@ SQL);
 
 @pg_query($conn, 'CREATE INDEX IF NOT EXISTS ci_sessions_timestamp ON ci_sessions (timestamp)');
 
+// The old "unlimited" referral option was removed. Convert any legacy row
+// created before that change into a normal single-use code.
+@pg_query($conn, <<<'SQL'
+UPDATE referral_code
+SET unlimited = 0,
+    set_saldo = CASE WHEN set_saldo > 1000000 THEN 100 ELSE set_saldo END,
+    acc_expiration = CASE WHEN acc_expiration > '2028-01-01' THEN '2027-12-31 23:59:59' ELSE acc_expiration END
+WHERE unlimited <> 0
+   OR set_saldo >= 2000000000
+SQL);
+
 pg_close($conn);

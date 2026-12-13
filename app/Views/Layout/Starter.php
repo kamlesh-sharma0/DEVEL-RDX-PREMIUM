@@ -27,7 +27,7 @@
 
     <?= link_tag('assets/css/natacode.css') ?>
     <?= link_tag('assets/css/sb-admin-2.min.css') ?>
-    <?= link_tag('assets/css/rdx-theme.css?v=20261213') ?>
+    <?= link_tag('assets/css/rdx-theme.css?v=20261214') ?>
     <link rel="icon" type="image/svg+xml" href="<?= base_url('logo-rdx.svg') ?>">
 
     <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
@@ -45,8 +45,8 @@
 			justify-content: center;
 			gap: 20px;
 			background:
-				radial-gradient(900px 500px at 88% 4%, rgba(255,46,77,.18), transparent 60%),
-				radial-gradient(800px 520px at 6% 96%, rgba(185,28,28,.16), transparent 60%),
+				radial-gradient(900px 500px at 88% 4%, rgba(47,128,237,.18), transparent 60%),
+				radial-gradient(800px 520px at 6% 96%, rgba(30,64,175,.16), transparent 60%),
 				linear-gradient(180deg, #0B0D15 0%, #070810 55%, #030409 100%);
 			z-index: 99999;
 		}
@@ -58,8 +58,8 @@
 			height: 190px;
 			border-radius: 50%;
 			border: 3px solid transparent;
-			border-top-color: #FF2E4D;
-			border-right-color: rgba(255,46,77,.35);
+			border-top-color: #2F80ED;
+			border-right-color: rgba(47,128,237,.35);
 			animation: kmSpin 1s linear infinite;
 		}
 		#loader .loader-logo{
@@ -67,8 +67,8 @@
 			height: 150px;
 			border-radius: 34px;
 			object-fit: cover;
-			border: 2px solid rgba(255,46,77,.55);
-			box-shadow: 0 0 45px rgba(255,46,77,.35), 0 0 0 10px rgba(255,46,77,.04);
+			border: 2px solid rgba(47,128,237,.55);
+			box-shadow: 0 0 45px rgba(47,128,237,.35), 0 0 0 10px rgba(47,128,237,.04);
 		}
 		#loader .loader-title{
 			color: #F8FAFC;
@@ -78,7 +78,7 @@
 			text-transform: uppercase;
 			text-align: center;
 		}
-		#loader .loader-title span{ color: #FF2E4D; }
+		#loader .loader-title span{ color: #2F80ED; }
 		#loader .loader-bar{
 			width: 210px;
 			height: 4px;
@@ -90,7 +90,7 @@
 			display: block;
 			width: 40%;
 			height: 100%;
-			background: linear-gradient(90deg, #FF2E4D, #FF6B7A);
+			background: linear-gradient(90deg, #2F80ED, #7BB8FF);
 			animation: kmSlide 1.2s ease-in-out infinite;
 		}
 		@keyframes kmSpin{ to{ transform: rotate(360deg); } }
@@ -188,102 +188,6 @@
 		    color: white !important;
 		}
 
-		/* Floating Telegram link button (only rendered for logged-in users) */
-		.km-tg-fab{
-			position: fixed;
-			right: 18px;
-			bottom: 88px;
-			z-index: 1050;
-			width: 58px;
-			height: 58px;
-			border-radius: 50%;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			color: #fff !important;
-			text-decoration: none;
-			background: linear-gradient(135deg, #29A9EB, #1477A8);
-			box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-			animation: kmTgFloat 3s ease-in-out infinite;
-			transition: transform 0.25s ease, box-shadow 0.25s ease;
-		}
-		.km-tg-fab i{ font-size: 1.65rem; line-height: 1; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.25)); }
-		.km-tg-fab::before{
-			content: '';
-			position: absolute;
-			inset: -6px;
-			border-radius: 50%;
-			border: 2px solid rgba(41, 169, 235, 0.55);
-			animation: kmTgPulse 2.4s ease-out infinite;
-		}
-		.km-tg-fab:hover{
-			color: #fff !important;
-			transform: scale(1.08);
-			box-shadow: 0 18px 40px rgba(41, 169, 235, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
-			animation-play-state: paused;
-		}
-		.km-tg-tip{
-			position: absolute;
-			right: 70px;
-			top: 50%;
-			transform: translateY(-50%) translateX(6px);
-			white-space: nowrap;
-			background: rgba(8, 10, 18, 0.95);
-			color: #F8FAFC;
-			font-size: 12px;
-			font-weight: 600;
-			padding: 6px 10px;
-			border-radius: 8px;
-			border: 1px solid rgba(41, 169, 235, 0.35);
-			opacity: 0;
-			pointer-events: none;
-			transition: all 0.25s ease;
-		}
-		.km-tg-fab:hover .km-tg-tip{ opacity: 1; transform: translateY(-50%) translateX(0); }
-		@keyframes kmTgFloat{
-			0%, 100%{ transform: translateY(0); }
-			50%{ transform: translateY(-8px); }
-		}
-		@keyframes kmTgPulse{
-			0%{ transform: scale(0.82); opacity: 0.85; }
-			100%{ transform: scale(1.35); opacity: 0; }
-		}
-		@media (max-width: 575.98px){
-			.km-tg-fab{ right: 14px; bottom: 78px; width: 54px; height: 54px; }
-			.km-tg-fab i{ font-size: 1.5rem; }
-			.km-tg-tip{ display: none; }
-		}
-		/* Telegram link popup */
-		.km-tg-modal{
-			background: linear-gradient(160deg, #12141f, #0b0d15);
-			border: 1px solid rgba(41, 169, 235, 0.35);
-			border-radius: 16px;
-			color: #F8FAFC;
-		}
-		.km-tg-modal .modal-header{ border-bottom: 1px solid rgba(255,255,255,0.08); }
-		.km-tg-modal .modal-footer{ border-top: 1px solid rgba(255,255,255,0.08); }
-		.km-tg-modal .modal-title{ font-weight: 700; }
-		.km-tg-modal p, .km-tg-modal .small{ color: #c9d0dc; }
-		.km-tg-modal .form-control{
-			background: rgba(6, 8, 14, 0.85);
-			border: 1px solid rgba(41, 169, 235, 0.35);
-			color: #F8FAFC;
-			text-align: center;
-			font-weight: 600;
-			letter-spacing: 1px;
-		}
-		.km-tg-modal .form-control::placeholder{ color: #7C8494; font-weight: 400; letter-spacing: 0; }
-		.km-tg-modal .form-control:focus{
-			border-color: rgba(41, 169, 235, 0.8);
-			box-shadow: 0 0 0 0.2rem rgba(41, 169, 235, 0.15);
-		}
-		.km-tg-btn{
-			background: linear-gradient(135deg, #29A9EB, #1477A8);
-			border: none;
-			color: #fff;
-			font-weight: 600;
-		}
-		.km-tg-btn:hover{ color: #fff; filter: brightness(1.08); }
 		</style>
     
 </head>
@@ -339,11 +243,11 @@
         }
         
         input:checked + .slider {
-          background-color: #FF2E4D;
+          background-color: #2F80ED;
         }
         
         input:focus + .slider {
-          box-shadow: 0 0 1px #FF2E4D;
+          box-shadow: 0 0 1px #2F80ED;
         }
         
         input:checked + .slider:before {
@@ -386,50 +290,6 @@
             <!-- End of content -->
         </div>
     </main>
-    <?php if (session()->get('userid')): ?>
-    <?php $kmTgMsg = session()->getFlashdata('tg_msg'); ?>
-    <button type="button" class="km-tg-fab border-0" data-bs-toggle="modal" data-bs-target="#kmTgModal" aria-label="Link Telegram bot" title="Link Telegram bot">
-        <i class="bi bi-telegram"></i>
-        <span class="km-tg-tip">Link Telegram</span>
-    </button>
-
-    <div class="modal fade" id="kmTgModal" tabindex="-1" aria-labelledby="kmTgModalLabel" aria-hidden="true"<?= $kmTgMsg ? ' data-autoshow="1"' : '' ?>>
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content km-tg-modal">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="kmTgModalLabel"><i class="bi bi-telegram me-2"></i>Telegram Bot</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <?php if ($kmTgMsg): ?>
-                        <div class="alert alert-<?= esc(session()->getFlashdata('tg_msg_type') ?: 'info') ?> py-2 mb-3" role="alert">
-                            <?= esc($kmTgMsg) ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <form action="<?= site_url('settings') ?>" method="post" class="km-tg-form">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="telegram_chat_form" value="1">
-                        <div class="input-group mb-3">
-                            <input type="text" name="telegram_chat_id" id="km_tg_chat_id" class="form-control"
-                                   inputmode="numeric" pattern="[0-9]*" maxlength="20" autocomplete="off"
-                                   placeholder="Chat ID" required>
-                        </div>
-                        <button type="submit" class="btn km-tg-btn w-100">
-                            <i class="bi bi-link-45deg me-1"></i> Link karo
-                        </button>
-                    </form>
-
-                    <p class="small mt-3 mb-0">
-                        Chat ID bot ke welcome message me milta hai.
-                        <a class="text-info" target="_blank" rel="noopener"
-                           href="https://t.me/<?= esc(\App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDXPREMIUM_bot')) ?>">Bot kholo</a>
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <?php endif; ?>
     <footer class="fixed-bottom py-3">
         <div class="container d-flex justify-content-between align-items-center">
             <small>&copy; <?= date('Y') ?> - <?= BASE_NAME ?></small>
@@ -441,14 +301,6 @@
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var tgModal = document.getElementById('kmTgModal');
-            if (tgModal && tgModal.dataset.autoshow === '1') {
-                new bootstrap.Modal(tgModal).show();
-            }
-        });
-    </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/limonte-sweetalert2/11.1.0/sweetalert2.all.min.js" integrity="sha512-0UUEaq/z58JSHpPgPv8bvdhHFRswZzxJUT9y+Kld5janc9EWgGEVGfWV1hXvIvAJ8MmsR5d4XV9lsuA90xXqUQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <?= script_tag('assets/js/natacode.js') ?>

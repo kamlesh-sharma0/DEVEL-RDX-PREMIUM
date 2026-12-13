@@ -140,110 +140,6 @@
       vertical-align: middle;
     }
 
-    #telegram {
-      scroll-margin-top: 110px;
-    }
-
-    .tg-settings-card {
-      background: linear-gradient(145deg, rgba(15, 17, 26, 0.98), rgba(29, 10, 16, 0.98)) !important;
-      border: 1px solid rgba(255, 46, 77, 0.35) !important;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45), 0 0 35px rgba(255, 46, 77, 0.12) !important;
-    }
-
-    .tg-settings-card .card-header {
-      background: linear-gradient(135deg, #FF2E4D, #8E1226) !important;
-      letter-spacing: 0.5px;
-    }
-
-    .tg-linked-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: rgba(25, 135, 84, 0.12);
-      border: 1px solid rgba(25, 135, 84, 0.35);
-      color: #6ee7a8;
-      font-weight: 600;
-    }
-
-    .tg-linked-box small {
-      color: #9fb3a9;
-      font-weight: 400;
-    }
-
-    .tg-steps {
-      display: grid;
-      gap: 10px;
-      text-align: left;
-      max-width: 460px;
-      margin: 0 auto 18px;
-    }
-
-    .tg-step {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 0.92rem;
-      color: #c9d0dc;
-    }
-
-    .tg-step-num {
-      flex: 0 0 24px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #FF2E4D, #8E1226);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .tg-chat-input {
-      max-width: 460px;
-      margin: 0 auto 16px;
-    }
-
-    .tg-chat-input .form-control {
-      background: rgba(6, 8, 14, 0.85) !important;
-      border: 1px solid rgba(255, 46, 77, 0.3) !important;
-      color: #F8FAFC !important;
-      caret-color: #FF2E4D;
-      text-align: center;
-      font-weight: 600;
-      letter-spacing: 1px;
-      padding-right: 42px;
-    }
-
-    .tg-chat-input .form-control::placeholder {
-      color: #7C8494 !important;
-      letter-spacing: 0;
-      font-weight: 400;
-    }
-
-    .tg-chat-input .form-control:focus {
-      border-color: rgba(255, 46, 77, 0.7) !important;
-      box-shadow: 0 0 0 0.2rem rgba(255, 46, 77, 0.15) !important;
-    }
-
-    .tg-open-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #29A9EB, #1477A8) !important;
-      color: #fff !important;
-      text-decoration: none;
-    }
-
-    .tg-open-btn:hover {
-      color: #fff !important;
-      transform: translateY(-2px);
-    }
 </style>
 
 <div class="container py-5 animate__animated animate__fadeIn">
@@ -338,65 +234,11 @@
             </div>
         </div>
 
-        <div class="col-12" id="telegram">
-            <div class="settings-card animate__animated animate__fadeInUp tg-settings-card">
-                <div class="card-header">
-                    <i class="bi bi-telegram me-2"></i> Telegram Bot
-                </div>
-                <div class="card-body text-center">
-                    <?php $tgMsg = session()->getFlashdata('tg_msg'); ?>
-                    <?php if ($tgMsg): ?>
-                        <div class="alert alert-<?= esc(session()->getFlashdata('tg_msg_type') ?: 'info') ?> py-2 mb-3" role="alert">
-                            <?= esc($tgMsg) ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php if (! empty($tg_link)): ?>
-                        <div class="tg-linked-box mb-4">
-                            <i class="bi bi-check2-circle"></i>
-                            <span>Linked to Chat ID <b><?= esc($tg_link->telegram_id) ?></b></span>
-                        </div>
-                    <?php endif; ?>
-
-                    <?= form_open() ?>
-                    <input type="hidden" name="telegram_chat_form" value="1">
-                    <div class="input-group tg-chat-input">
-                        <input type="text" name="telegram_chat_id" id="telegram_chat_id" class="form-control"
-                               inputmode="numeric" pattern="[0-9]*" maxlength="20" autocomplete="off"
-                               placeholder="Chat ID"
-                               value="<?= esc($tg_link->telegram_id ?? '') ?>">
-                        <span class="input-icon"><i class="bi bi-hash"></i></span>
-                    </div>
-                    <button type="submit" class="btn btn-submit">
-                        <i class="bi bi-link-45deg me-2"></i> <?= ! empty($tg_link) ? 'Update Chat ID' : 'Link Telegram' ?>
-                    </button>
-                    <?= form_close() ?>
-
-                    <p class="text-muted small mt-3 mb-0">
-                        Chat ID bot ke welcome message me milta hai.
-                        <a class="text-info" target="_blank" rel="noopener"
-                           href="https://t.me/<?= esc($tg_bot) ?>">Bot kholo</a>
-                    </p>
-                </div>
-            </div>
-        </div>
     </div>
 </div>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Scroll to the Telegram card when opened from the floating button.
-        var tgCard = document.getElementById('telegram');
-        if (tgCard && (window.location.hash === '#telegram' || new URLSearchParams(window.location.search).has('tg'))) {
-            setTimeout(function() {
-                tgCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                var tgInput = document.getElementById('telegram_chat_id');
-                if (tgInput && ! tgInput.value) {
-                    tgInput.focus({ preventScroll: true });
-                }
-            }, 300);
-        }
-
         // Toggle password visibility
         document.querySelectorAll('.toggle-password').forEach(function(toggle) {
             toggle.addEventListener('click', function() {

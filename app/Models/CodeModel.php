@@ -18,16 +18,16 @@ class CodeModel extends Model
         return $this->get()->getResultObject();
     }
 
-    public function useReferral($code, $username = true, $markUsed = true)
+    public function useReferral($code, $username = true)
     {
         $code = $this->checkCode($code);
         if ($code) {
-            // Atomic increment so every successful registration is counted,
-            // including unlimited/reusable codes.
+            // Atomic increment; every successful registration is counted and
+            // the code is locked to the username because codes are single-use.
             $builder = $this->db->table($this->table);
             $builder->where($this->primaryKey, $code->id_reff);
             $builder->set('used_count', 'used_count + 1', false);
-            if ($markUsed && $username) {
+            if ($username) {
                 $builder->set('used_by', $username);
             }
             if ($builder->update()) {

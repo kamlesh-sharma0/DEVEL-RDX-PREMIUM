@@ -1,8 +1,8 @@
 # DEVEL RDX PREMIUM LOADER
 
-BGMI / PUBG licence panel built on CodeIgniter 4. Dark obsidian-red interface,
-key generation with per-key phone limits, reseller balances, referrals, and a
-JSON connect API for the mod client.
+BGMI / PUBG licence panel built on CodeIgniter 4. Blue/black interface, key
+generation with per-key phone limits, reseller balances, referrals, and a JSON
+connect API for the mod client.
 
 ## Features
 
@@ -10,17 +10,24 @@ JSON connect API for the mod client.
 - Key list with game, duration, expiry, and `devices / max_devices` usage.
 - Key generation for owners, admins and resellers (balance-based pricing).
 - Device limit enforcement on the connect API (`KEY SLOTS FULL!!` on overflow).
-- Referral codes with saldo, expiry, level, optional unlimited usage.
+- Panel referral codes with saldo, expiry and level. Every code is single-use
+  and locks to the username that registers with it.
 - Server page for maintenance mode, mod name, mod status and feature toggles.
-- Telegram bot for keys, balance and stats. It understands plain
+- Private Telegram bot for keys, balance and stats. It understands plain
   Hindi/Hinglish requests such as `1 din ka key 10 logo ke liye`.
-  Owner-only **Broadcast** sends one message to every linked chat, and every
+- Bot access is owner-controlled. The owner adds a Chat ID (days + balance),
+  removes it, and can create bot-only referral links with a chosen duration
+  and money. Referrals are redeemed with `/start CODE` and never touch the
+  panel's referral table, so panel and bot referrals stay separate.
+- A person who never registered on the panel can still use the bot once the
+  owner grants permission; the bot creates a hidden wallet account for them.
+- The Telegram controls are visible only to the owner (`level = 1`) in the
+  panel header and in the bot menu.
+- Owner-only **Broadcast** sends one message to every approved chat, and every
   incoming bot message is copied to the owner chat (`8607810430` by default).
-- Floating Telegram button on logged-in pages: enter your numeric Chat ID, or
-  tap "Bot kholo" and press Start once for automatic deep-link linking.
 - Inline bot menu: buttons stay under their own message instead of covering
   the chat, and the old slash-command menu is removed.
-- Dark/red theme that stacks key cards on phones.
+- Blue/black theme that stacks key cards on phones.
 
 ## Branding
 

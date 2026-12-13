@@ -229,14 +229,6 @@ $row = $refcode;
                         <?php endif; ?>
                     </div>
                     
-                    <div class="form-check form-switch mb-4">
-                        <input class="form-check-input" type="checkbox" role="switch" name="unlimited" id="unlimited" value="1" <?= old('unlimited') ? 'checked' : '' ?>>
-                        <label class="form-check-label fw-bold" for="unlimited">
-                            Unlimited Code
-                            <small class="d-block text-muted">Unlimited users, unlimited saldo, valid till 2099</small>
-                        </label>
-                    </div>
-
                     <div class="form-group">
                         <button type="submit" class="btn btn-admin">
                             <i class="bi bi-plus-circle me-2"></i> Create Referral Code
@@ -283,15 +275,12 @@ $row = $refcode;
                                     <tr class="animate__animated animate__fadeIn">
                                         <td><span class="badge bg-primary rounded-pill"><?= $c->id_reff ?></span></td>
                                         <td><span class="fw-bold text-primary"><?= $c->Referral ?></span>
-                                            <?php if (!empty($c->unlimited)) : ?>
-                                                <span class="badge bg-danger rounded-pill ms-1">UNLIMITED</span>
-                                            <?php endif; ?>
                                         </td>
                                         <td><code class="bg-light p-1 rounded"><?= substr($c->code, 1, 15) ?></code></td>
-                                        <td><span class="badge bg-success rounded-pill"><?= !empty($c->unlimited) ? 'Unlimited' : '₹' . $c->set_saldo ?></span></td>
+                                        <td><span class="badge bg-success rounded-pill">₹<?= $c->set_saldo ?></span></td>
                                         <td><span class="badge bg-info rounded-pill"><?= $c->level ?></span></td>
                                         <td><?= $c->acc_expiration ?></td>
-                                        <td><?= !empty($c->unlimited) ? '<span class="badge bg-danger">Unlimited users</span>' : ($c->used_by ?: '<span class="text-muted">Not used</span>') ?></td>
+                                        <td><?= $c->used_by ?: '<span class="text-muted">Not used</span>' ?></td>
                                         <td><span class="badge bg-primary rounded-pill"><i class="bi bi-people-fill me-1"></i><?= (int) ($c->used_count ?? 0) ?>×</span></td>
                                         <td><?= $c->created_by ?></td>
                                     </tr>

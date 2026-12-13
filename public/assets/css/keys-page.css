@@ -1,4 +1,4 @@
-/* ===== DEVEL RDX PREMIUM — Keys page (dark/red, mobile-first) ===== */
+/* ===== DEVEL RDX PREMIUM — Keys page (dark/blue, mobile-first) ===== */
 html body{
   color:#F8FAFC !important;
   min-height: 100vh;
@@ -9,13 +9,13 @@ html body{
 html body .keys-header{
   background-color:#0B0D14 !important;
   background-image:
-    radial-gradient(700px 240px at 92% 0%, rgba(255,46,77,.22), transparent 60%),
-    linear-gradient(135deg, #1A0A10 0%, #0B0D14 60%, #12070C 100%) !important;
+    radial-gradient(700px 240px at 92% 0%, rgba(47,128,237,.22), transparent 60%),
+    linear-gradient(135deg, #081226 0%, #0B0D14 60%, #060B16 100%) !important;
   color:#fff !important;
   padding:18px 0;
   border-radius:0 0 20px 20px;
   margin-bottom:22px;
-  border-bottom:1px solid rgba(255,46,77,.28);
+  border-bottom:1px solid rgba(47,128,237,.28);
   box-shadow:0 10px 30px rgba(0,0,0,.5) !important;
 }
 html body .keys-title{ font-weight:700; margin-bottom:4px; color:#fff !important; }
@@ -32,9 +32,9 @@ html body .card-body{ padding:20px !important; background:transparent !important
 html body .card-header,
 html body .card-body.text-dark.h5{
   background-color:#12151D !important;
-  background-image:linear-gradient(135deg, rgba(255,46,77,.14), rgba(11,13,20,0) 65%) !important;
+  background-image:linear-gradient(135deg, rgba(47,128,237,.14), rgba(11,13,20,0) 65%) !important;
   color:#fff !important;
-  border-bottom:1px solid rgba(255,46,77,.22) !important;
+  border-bottom:1px solid rgba(47,128,237,.22) !important;
   padding:18px !important;
   border-radius:15px 15px 0 0 !important;
 }
@@ -48,11 +48,11 @@ html body .btn{
   padding:8px 15px;
 }
 html body .btn-primary{
-  background-color:#FF2E4D !important;
-  background-image:linear-gradient(135deg,#FF2E4D,#C81E39) !important;
+  background-color:#2F80ED !important;
+  background-image:linear-gradient(135deg,#2F80ED,#1D4ED8) !important;
   border:none !important;
   color:#fff !important;
-  box-shadow:0 6px 18px rgba(255,46,77,.25) !important;
+  box-shadow:0 6px 18px rgba(47,128,237,.25) !important;
 }
 html body .btn-primary:hover{ transform:translateY(-2px); }
 html body .btn-outline-dark{
@@ -60,18 +60,18 @@ html body .btn-outline-dark{
   border-color:rgba(255,255,255,.28) !important;
   border-width:2px;
 }
-html body .btn-outline-dark:hover{ background:rgba(255,46,77,.16) !important; color:#fff !important; border-color:rgba(255,46,77,.5) !important; }
+html body .btn-outline-dark:hover{ background:rgba(47,128,237,.16) !important; color:#fff !important; border-color:rgba(47,128,237,.5) !important; }
 html body .btn-outline-warning{ color:#F6C23E !important; border-color:rgba(246,194,62,.6) !important; border-width:2px; }
 html body .btn-outline-warning:hover{ background:rgba(246,194,62,.15) !important; color:#F6C23E !important; }
-html body .btn-outline-danger{ color:#FF6B7A !important; border-color:rgba(255,46,77,.6) !important; border-width:2px; }
-html body .btn-outline-danger:hover{ background:rgba(255,46,77,.15) !important; color:#fff !important; }
+html body .btn-outline-danger{ color:#7BB8FF !important; border-color:rgba(47,128,237,.6) !important; border-width:2px; }
+html body .btn-outline-danger:hover{ background:rgba(47,128,237,.15) !important; color:#fff !important; }
 
 /* table */
 html body .table{ border-collapse:separate; border-spacing:0 8px; color:#F8FAFC !important; }
 html body .table thead th{
   border:none !important;
-  background:rgba(255,46,77,.10) !important;
-  color:#FF6B7A !important;
+  background:rgba(47,128,237,.10) !important;
+  color:#7BB8FF !important;
   font-weight:600;
   padding:14px 15px;
   vertical-align:middle;
@@ -107,14 +107,14 @@ html body .dataTables_wrapper .dataTables_paginate{ color:#8C93A3 !important; ma
 html body .dataTables_wrapper .dataTables_paginate .paginate_button{ color:#F8FAFC !important; border:1px solid transparent !important; border-radius:50px; }
 html body .dataTables_wrapper .dataTables_paginate .paginate_button.current,
 html body .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover{
-  background-color:#FF2E4D !important;
-  background-image:linear-gradient(135deg,#FF2E4D,#C81E39) !important;
+  background-color:#2F80ED !important;
+  background-image:linear-gradient(135deg,#2F80ED,#1D4ED8) !important;
   color:#fff !important;
   border:none !important;
   border-radius:50px;
   padding:5px 15px;
 }
-html body .dataTables_wrapper .dataTables_paginate .paginate_button:hover{ background:rgba(255,46,77,.12) !important; color:#fff !important; }
+html body .dataTables_wrapper .dataTables_paginate .paginate_button:hover{ background:rgba(47,128,237,.12) !important; color:#fff !important; }
 html body .dataTables_wrapper .dataTables_length select,
 html body .dataTables_wrapper .dataTables_filter input{
   background:#07080D !important;
@@ -125,8 +125,8 @@ html body .dataTables_wrapper .dataTables_filter input{
 }
 html body .dataTables_wrapper .dataTables_filter input:focus{
   outline:none;
-  border-color:rgba(255,46,77,.65) !important;
-  box-shadow:0 0 0 .2rem rgba(255,46,77,.15) !important;
+  border-color:rgba(47,128,237,.65) !important;
+  box-shadow:0 0 0 .2rem rgba(47,128,237,.15) !important;
 }
 
 /* toggle */
@@ -141,7 +141,7 @@ html body .slider:before{
   content:""; position:absolute; height:18px; width:18px; left:3px; bottom:3px;
   background:#fff; transition:.4s; border-radius:50%;
 }
-html body input:checked + .slider{ background:linear-gradient(135deg,#FF2E4D,#C81E39) !important; }
+html body input:checked + .slider{ background:linear-gradient(135deg,#2F80ED,#1D4ED8) !important; }
 html body input:checked + .slider:before{ transform:translateX(26px); }
 
 /* action buttons */
