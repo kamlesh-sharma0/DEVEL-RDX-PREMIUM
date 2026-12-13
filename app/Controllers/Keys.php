@@ -455,31 +455,18 @@ public function startDate(){//Un-used Keys
         $drtn = $this->request->getPost('duration');
          $twst = $this->request->getPost('custominput');
         $cuslicense = $this->request->getPost('cuslicense');
-        $loopcount = $this->request->getPost('loopcount');
-        $getPrice = getPrice($this->price, $drtn, $loopcount, $maxd);
-        
-       if ($loopcount == "1"){
-        $loopcount = 6;
-        
+        $loopcount = (string) $this->request->getPost('loopcount');
+
+        // The dropdown value is a mode code, not the real key count.
+        $keyCounts = ['5' => 1, '1' => 5, '2' => 10, '3' => 25, '4' => 50];
+        $keyCount  = $keyCounts[$loopcount] ?? 1;
+
+        // A custom key is always a single key.
+        if ($twst === 'custom') {
+            $keyCount = 1;
         }
-        
-        else if ($loopcount == "2"){
-        $loopcount = 11;
-  
-        }
-        
-        else if ($loopcount == "3"){
-        $loopcount = 51;
-  
-        }
-        else if ($loopcount == "4"){
-        $loopcount = 101;
-        
-        }
-        else if ($loopcount == "5"){
-        $loopcount = 2;
-        
-        }
+
+        $getPrice = getPrice($this->price, $drtn, $keyCount, $maxd);
           $game_list = implode(",", array_keys($this->game_list));
           $form_rules = [
               'game' => [
@@ -507,6 +494,11 @@ public function startDate(){//Un-used Keys
               ],
           ];
           $validation = Services::validation();
+
+          if ($getPrice === false) {
+              return redirect()->back()->withInput()->with('msgDanger', 'Invalid duration or key amount.');
+          }
+
           $reduceCheck = ($user->saldo - $getPrice);
           if ($reduceCheck < 0) {
               $validation->setError('duration', 'Insufficient balance');
@@ -520,8 +512,8 @@ public function startDate(){//Un-used Keys
                        $data='';
 
                  // * reseller reduce saldo
-                 for($i=1;$i<$loopcount;$i++){
-              $license = $user->username.'x'. random_string('alnum', 15);
+                 for($i=1;$i<=$keyCount;$i++){
+              $license = $user->username . (int) $drtn . 'D' . random_string('alnum', 8);
                        $model = $this->model;
 
 if ($twst == "custom") {

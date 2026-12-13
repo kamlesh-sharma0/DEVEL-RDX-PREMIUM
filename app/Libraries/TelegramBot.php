@@ -121,7 +121,7 @@ class TelegramBot
                 $this->ensureOwnerLink();
             }
 
-            if (! $this->isAllowed() && ! $this->isRedeemCommand($this->text)) {
+            if (! $this->isAllowed() && ! $this->isRedeemCommand($this->text) && ! $this->isUsernamePromptReply()) {
                 $this->denyAccess();
 
                 return;
@@ -134,6 +134,21 @@ class TelegramBot
             }
 
             if (! $this->touchCommand($this->text)) {
+                return;
+            }
+
+            // A referral recipient chooses their username, or a user renames
+            // their bot account. This works even before access is granted.
+            if ($this->isUsernamePromptReply()) {
+                $this->handleUsernameFromInput($this->text);
+
+                return;
+            }
+
+            // Any approved user can create a custom key from the prompt.
+            if ($this->isPromptReply('CUSTOMKEY')) {
+                $this->createCustomKeyFromInput($this->text);
+
                 return;
             }
 
@@ -235,6 +250,14 @@ class TelegramBot
                     $this->accessInfo();
                     break;
 
+                case 'customkey':
+                    $this->askCustomKey();
+                    break;
+
+                case 'setuser':
+                    $this->askUsername(null);
+                    break;
+
                 case 'ref':
                     if (! $this->isOwner()) {
                         $this->reply('❌ Sirf owner referral bana sakta hai.');
@@ -315,6 +338,22 @@ class TelegramBot
                     break;
 
                 default:
+                    if (strpos($data, 'reflevel:') === 0) {
+                        if (! $this->isOwner()) {
+                            $this->reply('❌ Sirf owner referral bana sakta hai.');
+                            break;
+                        }
+
+                        $parts = explode(':', $data);
+                        if (count($parts) !== 4) {
+                            $this->reply('❌ Referral data galat hai.');
+                            break;
+                        }
+
+                        $this->createReferralCode((int) $parts[2], (int) $parts[3], (int) $parts[1]);
+                        break;
+                    }
+
                     $this->help(false);
             }
         } catch (\Throwable $e) {
@@ -344,7 +383,8 @@ class TelegramBot
     }
 
     private function denyAccess(): void
-    {        $this->reply(
+    {
+        $this->reply(
             "🔒 <b>BOT ACCESS NAHI HAI</b>\n"
             . $this->divider . "\n"
             . '🆔 Aapka Chat ID: <code>' . $this->h($this->telegramId) . "</code>\n\n"
@@ -607,6 +647,14 @@ class TelegramBot
                 $this->generate($args);
                 break;
 
+            case '/custom':
+                $this->askCustomKey();
+                break;
+
+            case '/username':
+                $this->askUsername(null);
+                break;
+
             case '/mykeys':
                 $this->myKeys($args);
                 break;
@@ -698,6 +746,18 @@ class TelegramBot
 
         if (preg_match('/\b(link|connect|permission|access|allowed)\b/u', $lower)) {
             $this->accessInfo();
+
+            return;
+        }
+
+        if (preg_match('/\b(username|user\s*name|naam|name\s*change)\b/u', $lower)) {
+            $this->askUsername(null);
+
+            return;
+        }
+
+        if (preg_match('/\b(custom\s*key|customkey|apni\s*key)\b/u', $lower)) {
+            $this->askCustomKey();
 
             return;
         }
@@ -837,7 +897,8 @@ class TelegramBot
             . $who . "\n\n"
             . ($this->isOwner()
                 ? "Owner controls: 🎁 Referral, 👥 Users, 📢 Broadcast."
-                : "Neeche ke buttons dabao.");
+                : "Neeche ke buttons dabao.")
+            . "\n✏️ Custom key aur username change ke buttons bhi hain.";
 
         $this->reply($text, $this->keyboard());
     }
@@ -921,6 +982,7 @@ class TelegramBot
                 $status  = ! empty($row->used_by) ? '✅ used' : '🟢 open';
                 $lines[] = '<code>' . $this->h((string) $row->code) . '</code> — '
                     . (int) $row->days . 'd / ₹' . number_format((int) $row->money)
+                    . ' / ' . $this->levelName((int) ($row->level ?? 3))
                     . ' — ' . $status;
             }
         }
@@ -948,9 +1010,10 @@ class TelegramBot
                 $user    = $this->db->table('users')->where('id_users', (int) $row->id_users)->get()->getRow();
                 $expiry  = $user ? $this->dateLabel($user->expiration_date) : '—';
                 $balance = $user ? $this->saldoLabel((int) $user->saldo) : '—';
+                $level   = $user ? $this->levelName((int) $user->level) : '—';
                 $lines[] = '👤 <b>' . $this->h((string) $row->username) . '</b>'
                     . ' · <code>' . $this->h((string) $row->telegram_id) . '</code>'
-                    . "\n   💵 " . $balance . ' · 📅 ' . $expiry;
+                    . "\n   🏅 " . $level . ' · 💵 ' . $balance . ' · 📅 ' . $expiry;
             }
         }
 
@@ -965,6 +1028,9 @@ class TelegramBot
         ]);
     }
 
+    /**
+     * Owner sends "days money"; then picks the account level from buttons.
+     */
     private function createReferralFromInput(string $text): void
     {
         if (! preg_match('/^(\d{1,4})\s+(\d{1,9})$/', trim($text), $m)) {
@@ -978,6 +1044,37 @@ class TelegramBot
         if ($days < 1 || $days > 3650) {
             $this->reply('❌ Din 1 se 3650 ke beech hone chahiye.');
             return;
+        }
+
+        if ($money < 0 || $money > 999999999) {
+            $this->reply('❌ Balance 0 se 999999999 ke beech hona chahiye.');
+            return;
+        }
+
+        $this->reply(
+            "🎁 <b>REFERRAL LEVEL</b>\n\n"
+            . '📅 Days: <b>' . $days . "</b>\n"
+            . '💵 Balance: <b>₹' . number_format($money) . "</b>\n\n"
+            . 'Ye referral kis level ka hai?',
+            [
+                'reply_markup' => ['inline_keyboard' => [
+                    [['text' => '👑 Owner', 'callback_data' => 'reflevel:1:' . $days . ':' . $money]],
+                    [['text' => '🛡 Admin', 'callback_data' => 'reflevel:2:' . $days . ':' . $money]],
+                    [['text' => '🧑‍💼 Reseller', 'callback_data' => 'reflevel:3:' . $days . ':' . $money]],
+                ]],
+            ]
+        );
+    }
+
+    private function createReferralCode(int $days, int $money, int $level): void
+    {
+        if ($days < 1 || $days > 3650 || $money < 0 || $money > 999999999) {
+            $this->reply('❌ Days ya balance galat hai.');
+            return;
+        }
+
+        if (! in_array($level, [1, 2, 3], true)) {
+            $level = 3;
         }
 
         $code = '';
@@ -998,6 +1095,7 @@ class TelegramBot
             'code'       => $code,
             'days'       => $days,
             'money'      => $money,
+            'level'      => $level,
             'created_by' => $this->telegramId,
             'created_at' => date('Y-m-d H:i:s'),
         ]);
@@ -1009,10 +1107,11 @@ class TelegramBot
             "✅ <b>REFERRAL BAN GAYA</b>\n"
             . $this->divider . "\n"
             . '🎟 Code: <code>' . $this->h($code) . "</code>\n"
+            . '🏅 Level: <b>' . $this->levelName($level) . "</b>\n"
             . '📅 Days: <b>' . $days . "</b>\n"
             . '💵 Balance: <b>₹' . number_format($money) . "</b>\n\n"
             . '🔗 Link: ' . $this->h($link) . "\n\n"
-            . 'Jise dena hai use ye link bhejo. Wo Start dabate hi access + balance mil jayega.',
+            . 'Jise dena hai use ye link bhejo. Start dabate hi wo apna username daalega, phir access + balance milega.',
             $this->keyboard()
         );
     }
@@ -1033,7 +1132,7 @@ class TelegramBot
             return;
         }
 
-        $user = $this->grantAccess($chatId, $days, $money);
+        $user = $this->grantAccess($chatId, $days, $money, null, 3);
         if (! $user) {
             $this->reply('❌ Permission save nahi hui. Chat ID aur values check karo.');
             return;
@@ -1094,10 +1193,14 @@ class TelegramBot
      *
      * @return object|null
      */
-    private function grantAccess(string $chatId, int $days, int $money)
+    private function grantAccess(string $chatId, int $days, int $money, ?string $username = null, int $level = 3)
     {
         $now  = date('Y-m-d H:i:s');
         $link = $this->db->table('telegram_links')->where('telegram_id', $chatId)->get()->getRow();
+
+        if ($level < 1 || $level > 3) {
+            $level = 3;
+        }
 
         if ($link && ! empty($link->id_users)) {
             $user = $this->db->table('users')->where('id_users', (int) $link->id_users)->get()->getRow();
@@ -1107,8 +1210,12 @@ class TelegramBot
                     : time();
                 $expires = date('Y-m-d H:i:s', $base + $days * 86400);
 
+                // Never downgrade an owner/admin by redeeming a lower referral.
+                $newLevel = min((int) $user->level, $level);
+
                 $this->db->table('users')->where('id_users', (int) $user->id_users)->update([
                     'saldo'           => (int) $user->saldo + $money,
+                    'level'           => $newLevel,
                     'expiration_date' => $expires,
                     'status'          => 1,
                     'updated_at'      => $now,
@@ -1123,46 +1230,43 @@ class TelegramBot
             }
         }
 
-        // Bot-only account. Username stays inside the 25-char column limit.
-        $username = mb_substr('tg' . $chatId, 0, 25);
-        $user     = $this->db->table('users')->where('username', $username)->get()->getRow();
+        // Bot-only account. If the referral asked for a username, use it.
+        $username = $username !== null ? trim($username) : '';
+        if ($username === '') {
+            $username = mb_substr('tg' . $chatId, 0, 25);
+        }
 
+        if (! preg_match('/^[A-Za-z0-9]{4,25}$/', $username)) {
+            return null;
+        }
+
+        $user = $this->db->table('users')->where('username', $username)->get()->getRow();
+
+        if ($user) {
+            // Username already belongs to another account.
+            return null;
+        }
+
+        $fullname = mb_substr($username, 0, 25);
+        if ($this->db->table('users')->where('fullname', $fullname)->countAllResults()) {
+            $fullname = mb_substr($username . random_string('alnum', 3), 0, 25);
+        }
+
+        $this->db->table('users')->insert([
+            'username'        => $username,
+            'fullname'        => $fullname,
+            'saldo'           => $money,
+            'level'           => $level,
+            'status'          => 1,
+            'password'        => password_hash(random_string('alnum', 24), PASSWORD_BCRYPT),
+            'expiration_date' => date('Y-m-d H:i:s', time() + $days * 86400),
+            'created_at'      => $now,
+            'updated_at'      => $now,
+        ]);
+
+        $user = $this->db->table('users')->where('username', $username)->get()->getRow();
         if (! $user) {
-            $fullname = mb_substr('TG ' . $chatId, 0, 25);
-            if ($this->db->table('users')->where('fullname', $fullname)->countAllResults()) {
-                $fullname = mb_substr('TG' . $chatId . random_string('alnum', 3), 0, 25);
-            }
-
-            $this->db->table('users')->insert([
-                'username'        => $username,
-                'fullname'        => $fullname,
-                'saldo'           => $money,
-                'level'           => 3,
-                'status'          => 1,
-                'password'        => password_hash(random_string('alnum', 24), PASSWORD_BCRYPT),
-                'expiration_date' => date('Y-m-d H:i:s', time() + $days * 86400),
-                'created_at'      => $now,
-                'updated_at'      => $now,
-            ]);
-
-            $user = $this->db->table('users')->where('username', $username)->get()->getRow();
-            if (! $user) {
-                return null;
-            }
-        } else {
-            $base    = (! empty($user->expiration_date) && strtotime((string) $user->expiration_date) > time())
-                ? strtotime((string) $user->expiration_date)
-                : time();
-            $expires = date('Y-m-d H:i:s', $base + $days * 86400);
-
-            $this->db->table('users')->where('id_users', (int) $user->id_users)->update([
-                'saldo'           => (int) $user->saldo + $money,
-                'expiration_date' => $expires,
-                'status'          => 1,
-                'updated_at'      => $now,
-            ]);
-
-            $user = $this->db->table('users')->where('id_users', (int) $user->id_users)->get()->getRow();
+            return null;
         }
 
         if (! $link) {
@@ -1214,7 +1318,28 @@ class TelegramBot
             return;
         }
 
-        $user = $this->grantAccess($this->telegramId, (int) $row->days, (int) $row->money);
+        // Existing bot user: apply the referral directly.
+        $link = $this->getLink();
+        if ($link && ! empty($link->id_users) && $this->db->table('users')->where('id_users', (int) $link->id_users)->countAllResults()) {
+            $this->applyReferral($code, $row, $link->username);
+
+            return;
+        }
+
+        // New person: ask for the username they want.
+        $this->askUsername($code);
+    }
+
+    private function applyReferral(string $code, $row, ?string $username = null): void
+    {
+        $user = $this->grantAccess(
+            $this->telegramId,
+            (int) $row->days,
+            (int) $row->money,
+            $username,
+            (int) ($row->level ?? 3)
+        );
+
         if (! $user) {
             $this->reply('❌ Referral apply nahi hua. Owner ko batao.');
             return;
@@ -1230,9 +1355,10 @@ class TelegramBot
             . $this->divider . "\n"
             . '🎁 Access: <b>' . (int) $row->days . " din</b>\n"
             . '💵 Balance: <b>₹' . number_format((int) $row->money) . "</b>\n"
+            . '🏅 Level: <b>' . $this->levelName((int) ($row->level ?? 3)) . "</b>\n"
             . '👤 Account: <b>' . $this->h((string) $user->username) . "</b>\n"
             . '📅 Expires: ' . $this->dateLabel($user->expiration_date) . "\n\n"
-            . 'Ab neeche ke buttons se key banao.',
+            . 'Ab neeche ke buttons se key banao. Username baad me change kar sakte ho.',
             $this->keyboard()
         );
 
@@ -1241,10 +1367,221 @@ class TelegramBot
                 "🎁 <b>BOT REFERRAL USED</b>\n"
                 . $this->divider . "\n"
                 . '🎟 Code: <code>' . $this->h($code) . "</code>\n"
-                . '👤 ' . $this->h($this->firstName !== '' ? $this->firstName : 'New user') . "\n"
+                . '🏅 Level: <b>' . $this->levelName((int) ($row->level ?? 3)) . "</b>\n"
+                . '👤 Account: <b>' . $this->h((string) $user->username) . "</b>\n"
                 . '🆔 Chat ID: <code>' . $this->h($this->telegramId) . '</code>'
             );
         }
+    }
+
+    /**
+     * Ask for a username. When a referral code is passed, the bot remembers it
+     * inside the prompt so the next reply can finish the redemption.
+     */
+    private function askUsername(?string $code = null): void
+    {
+        if (! $this->isAllowed() && $code === null) {
+            $this->denyAccess();
+
+            return;
+        }
+
+        $text = "👤 <b>USERNAME</b>\n\n";
+        if ($code !== null) {
+            $text .= 'REFCODE:' . $code . "\n\n";
+        }
+        $text .= "Apna username bhejo.\n"
+            . "✅ 4 se 25 letters/numbers\n"
+            . "❌ Space ya special character nahi\n\n"
+            . "Yahi naam panel aur key me use hoga. Baad me change kar sakte ho.";
+
+        $this->reply($text, [
+            'reply_markup' => ['force_reply' => true, 'input_field_placeholder' => 'username'],
+        ]);
+    }
+
+    private function isUsernamePromptReply(): bool
+    {
+        return $this->isPromptReply('USERNAME');
+    }
+
+    private function handleUsernameFromInput(string $text): void
+    {
+        $name   = trim($text);
+        $prompt = (string) ($this->replyTo['text'] ?? '');
+
+        $code = null;
+        if (preg_match('/REFCODE:([A-Z0-9]{4,16})/', $prompt, $match)) {
+            $code = $match[1];
+        }
+
+        if (! preg_match('/^[A-Za-z0-9]{4,25}$/', $name)) {
+            $this->reply("❌ Username 4-25 letters/numbers ka hona chahiye.\nDobara bhejo.");
+            $this->askUsername($code);
+
+            return;
+        }
+
+        if ($code !== null) {
+            $row = $this->db->table('telegram_referrals')->where('code', $code)->get()->getRow();
+            if (! $row || ! empty($row->used_by)) {
+                $this->reply('❌ Ye referral code ab valid nahi hai.');
+                return;
+            }
+
+            // Access may have been granted while the person was choosing a name.
+            $link = $this->getLink();
+            if ($link && ! empty($link->id_users)) {
+                $this->applyReferral($code, $row, null);
+
+                return;
+            }
+
+            if ($this->usernameTaken($name)) {
+                $this->reply('❌ Ye username already taken hai. Koi dusra bhejo.');
+                $this->askUsername($code);
+
+                return;
+            }
+
+            $this->applyReferral($code, $row, $name);
+
+            return;
+        }
+
+        // Rename an existing bot account.
+        $link = $this->getLink();
+        if (! $link || empty($link->id_users)) {
+            $this->reply('🔒 Pehle owner se permission lo.');
+
+            return;
+        }
+
+        $user = $this->db->table('users')->where('id_users', (int) $link->id_users)->get()->getRow();
+        if (! $user) {
+            $this->reply('❌ Account nahi mila. Owner se permission lo.');
+
+            return;
+        }
+
+        if (strcasecmp((string) $user->username, $name) === 0) {
+            $this->reply('ℹ️ Yehi username pehle se hai. Koi naya bhejo.');
+
+            return;
+        }
+
+        if ($this->usernameTaken($name, (int) $user->id_users)) {
+            $this->reply('❌ Ye username already taken hai. Koi dusra bhejo.');
+            $this->askUsername(null);
+
+            return;
+        }
+
+        $old = (string) $user->username;
+        $now = date('Y-m-d H:i:s');
+
+        $this->db->transBegin();
+        try {
+            $this->db->table('users')->where('id_users', (int) $user->id_users)->update([
+                'username'   => $name,
+                'updated_at' => $now,
+            ]);
+            $this->db->table('telegram_links')->where('telegram_id', $this->telegramId)->update([
+                'username'   => $name,
+                'updated_at' => $now,
+            ]);
+            // Keep old keys visible under the new name.
+            $this->db->table('keys_code')->where('registrator', $old)->update([
+                'registrator' => $name,
+                'updated_at'  => $now,
+            ]);
+            $this->db->transCommit();
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            log_message('error', 'Username change failed: {message}', ['message' => $e->getMessage()]);
+            $this->reply('❌ Username change nahi hua. Dobara try karo.');
+
+            return;
+        }
+
+        $this->reply(
+            "✅ <b>USERNAME CHANGE HO GAYA</b>\n"
+            . $this->divider . "\n"
+            . '👤 Naya username: <b>' . $this->h($name) . "</b>\n\n"
+            . 'Ab nayi keys isi naam se banengi.',
+            $this->keyboard()
+        );
+    }
+
+    private function usernameTaken(string $name, int $ignoreUserId = 0): bool
+    {
+        $builder = $this->db->table('users')->where('username', $name);
+        if ($ignoreUserId > 0) {
+            $builder->where('id_users !=', $ignoreUserId);
+        }
+
+        return (bool) $builder->countAllResults();
+    }
+
+    private function askCustomKey(): void
+    {
+        if (! $this->isAllowed()) {
+            $this->denyAccess();
+
+            return;
+        }
+
+        $this->reply(
+            "✏️ <b>CUSTOM KEY</b>\n\n"
+            . "CUSTOMKEY\n\n"
+            . "Format: <code>KEY  din  devices</code>\n"
+            . "Example: <code>MYKEY1D 1 2</code>\n\n"
+            . "Key 4-20 letters/numbers ki honi chahiye.\n"
+            . "Is message ka reply karke bhejo.",
+            ['reply_markup' => ['force_reply' => true, 'input_field_placeholder' => 'MYKEY1D 1 2']]
+        );
+    }
+
+    private function createCustomKeyFromInput(string $text): void
+    {
+        if (! preg_match('/^([A-Za-z0-9]{4,20})\s+(\d{1,4})\s+(\d{1,3})$/', trim($text), $m)) {
+            $this->reply(
+                "❌ Format: <code>KEY  din  devices</code>\n"
+                . 'Example: <code>MYKEY1D 1 2</code>'
+            );
+
+            return;
+        }
+
+        $key     = $m[1];
+        $days    = (int) $m[2];
+        $devices = (int) $m[3];
+
+        if ($days < 1 || $days > 3650) {
+            $this->reply('❌ Din 1 se 3650 ke beech hone chahiye.');
+
+            return;
+        }
+
+        if ($devices < 1 || $devices > 500) {
+            $this->reply('❌ Devices 1 se 500 ke beech hone chahiye.');
+
+            return;
+        }
+
+        if ($this->db->table('keys_code')->where('user_key', $key)->countAllResults()) {
+            $this->reply('❌ Ye key already exists. Dusri key bhejo.');
+
+            return;
+        }
+
+        $this->createKeys([
+            'hours'      => $days * 24,
+            'devices'    => $devices,
+            'count'      => 1,
+            'game'       => 'PUBG',
+            'custom_key' => $key,
+        ]);
     }
 
     private function whoami(): void
@@ -1366,7 +1703,7 @@ class TelegramBot
     /**
      * Validate, charge and create one or more keys.
      *
-     * @param array{hours:int,devices:int,count:int,game:string} $request
+     * @param array{hours:int,devices:int,count:int,game:string,custom_key?:string} $request
      */
     private function createKeys(array $request): void
     {
@@ -1377,8 +1714,9 @@ class TelegramBot
 
         $hours   = (int) ($request['hours'] ?? 0);
         $devices = (int) ($request['devices'] ?? 1);
-        $count   = (int) ($request['count'] ?? 1);
-        $game    = (string) ($request['game'] ?? 'PUBG');
+        $count     = (int) ($request['count'] ?? 1);
+        $game      = (string) ($request['game'] ?? 'PUBG');
+        $customKey = trim((string) ($request['custom_key'] ?? ''));
 
         if ($game === 'BGMI') {
             $game = 'PUBG';
@@ -1406,6 +1744,22 @@ class TelegramBot
             $this->reply('❌ Ek baar me 1 se 50 keys ban sakti hain.');
 
             return;
+        }
+
+        if ($customKey !== '') {
+            if (! preg_match('/^[A-Za-z0-9]{4,20}$/', $customKey)) {
+                $this->reply('❌ Custom key 4-20 letters/numbers ki honi chahiye.');
+
+                return;
+            }
+
+            if ($this->db->table('keys_code')->where('user_key', $customKey)->countAllResults()) {
+                $this->reply('❌ Ye key already exists. Dusri key bhejo.');
+
+                return;
+            }
+
+            $count = 1;
         }
 
         $unitPrice  = $this->priceFor($hours) * $devices;
@@ -1448,7 +1802,9 @@ class TelegramBot
             }
 
             for ($i = 0; $i < $count; $i++) {
-                $license = $this->uniqueKey((string) $user->username);
+                $license = ($customKey !== '' && $i === 0)
+                    ? $customKey
+                    : $this->uniqueKey((string) $user->username, $hours);
 
                 $inserted = $db->table('keys_code')->insert([
                     'game'         => $game,
@@ -1856,10 +2212,12 @@ class TelegramBot
         return true;
     }
 
-    private function uniqueKey(string $username): string
+    private function uniqueKey(string $username, int $hours = 0): string
     {
+        $duration = $this->durationCode($hours);
+
         for ($i = 0; $i < 8; $i++) {
-            $candidate = $username . 'x' . random_string('alnum', 15);
+            $candidate = $username . $duration . random_string('alnum', 8);
             $exists    = $this->db->table('keys_code')->where('user_key', $candidate)->countAllResults();
             if (! $exists) {
                 return $candidate;
@@ -1904,6 +2262,10 @@ class TelegramBot
                 ['text' => '💵 Rate List', 'callback_data' => 'prices'],
             ],
             [
+                ['text' => '✏️ Custom Key', 'callback_data' => 'customkey'],
+                ['text' => '✏️ Username', 'callback_data' => 'setuser'],
+            ],
+            [
                 ['text' => '👑 Owner', 'callback_data' => 'owner'],
                 ['text' => '❓ Help', 'callback_data' => 'help'],
             ],
@@ -1922,6 +2284,19 @@ class TelegramBot
                 'inline_keyboard' => $rows,
             ],
         ];
+    }
+
+    private function durationCode(int $hours): string
+    {
+        if ($hours > 0 && $hours % 24 === 0) {
+            return (string) (int) ($hours / 24) . 'D';
+        }
+
+        if ($hours > 0) {
+            return (string) $hours . 'H';
+        }
+
+        return '';
     }
 
     private function durationLabel(int $hours): string

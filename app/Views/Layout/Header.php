@@ -297,7 +297,7 @@
                         </li>
                         <?php if ((int) $user->level === 1) : ?>
                         <li class="nav-item">
-                            <a class="nav-link" href="https://t.me/<?= esc(\App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDXPREMIUM_bot')) ?>" target="_blank" rel="noopener"><i class="bi bi-telegram me-1"></i> Bot Control</a>
+                            <a class="nav-link" href="<?= site_url('settings') ?>#telegram"><i class="bi bi-telegram me-1"></i> Telegram</a>
                         </li>
                         <?php endif; ?>
                         <li class="nav-item">

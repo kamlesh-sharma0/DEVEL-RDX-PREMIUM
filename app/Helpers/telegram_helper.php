@@ -91,6 +91,7 @@ if (! function_exists('telegram_ensure_schema')) {
                         code VARCHAR(16) PRIMARY KEY,
                         days INTEGER NOT NULL DEFAULT 7,
                         money INTEGER NOT NULL DEFAULT 0,
+                        level INTEGER NOT NULL DEFAULT 3,
                         created_by VARCHAR(64) DEFAULT NULL,
                         used_by BIGINT DEFAULT NULL,
                         used_at TIMESTAMP DEFAULT NULL,
@@ -103,6 +104,7 @@ if (! function_exists('telegram_ensure_schema')) {
                         code VARCHAR(16) PRIMARY KEY,
                         days INT NOT NULL DEFAULT 7,
                         money INT NOT NULL DEFAULT 0,
+                        level INT NOT NULL DEFAULT 3,
                         created_by VARCHAR(64) DEFAULT NULL,
                         used_by BIGINT DEFAULT NULL,
                         used_at DATETIME DEFAULT NULL,
@@ -110,6 +112,9 @@ if (! function_exists('telegram_ensure_schema')) {
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
                 );
             }
+        } elseif (! $db->fieldExists('level', 'telegram_referrals')) {
+            // Referrals created before the level option was added.
+            $db->query('ALTER TABLE telegram_referrals ADD COLUMN level INTEGER NOT NULL DEFAULT 3');
         }
 
         $done = true;
