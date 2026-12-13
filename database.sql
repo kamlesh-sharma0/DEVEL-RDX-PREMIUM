@@ -42,7 +42,7 @@ SET character_set_client = utf8mb4;
 CREATE TABLE `_ftext` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `_status` varchar(20) DEFAULT 'Safe',
-  `_ftext` varchar(255) DEFAULT 'RDX PREMIUM LOADER',
+  `_ftext` varchar(255) DEFAULT 'DEVEL RDX PREMIUM LOADER',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
@@ -51,7 +51,7 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `_ftext` WRITE;
 ALTER TABLE `_ftext` DISABLE KEYS;
 INSERT INTO `_ftext` VALUES
-(1,'Safe','RDX PREMIUM LOADER');
+(1,'Safe','DEVEL RDX PREMIUM LOADER');
 ALTER TABLE `_ftext` ENABLE KEYS;
 UNLOCK TABLES;
 COMMIT;
@@ -167,7 +167,7 @@ SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = utf8mb4;
 CREATE TABLE `modname` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `modname` varchar(100) DEFAULT 'RDX PREMIUM LOADER',
+  `modname` varchar(100) DEFAULT 'DEVEL RDX PREMIUM LOADER',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
@@ -176,7 +176,7 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `modname` WRITE;
 ALTER TABLE `modname` DISABLE KEYS;
 INSERT INTO `modname` VALUES
-(1,'RDX PREMIUM LOADER');
+(1,'DEVEL RDX PREMIUM LOADER');
 ALTER TABLE `modname` ENABLE KEYS;
 UNLOCK TABLES;
 COMMIT;
@@ -227,7 +227,7 @@ LOCK TABLES `referral_code` WRITE;
 ALTER TABLE `referral_code` DISABLE KEYS;
 INSERT INTO `referral_code` VALUES
 (1,'480d13190847f7f0386f1dd49917ff60','REF2026',0,3,0,0,NULL,'admin','2027-12-31 23:59:59','2026-12-13 11:28:48','2026-12-13 11:28:48'),
-(3,'398d8ff1fb1d83acdc233107d9809fa0','@KAMLESHMODZZ',2147483647,3,1,0,NULL,'srcwala1','2099-12-31 23:59:59','2026-12-13 12:35:14','2026-12-13 12:40:16');
+(3,'398d8ff1fb1d83acdc233107d9809fa0','@DEVEL_TEAMDARK',2147483647,3,1,0,NULL,'srcwala1','2099-12-31 23:59:59','2026-12-13 12:35:14','2026-12-13 12:40:16');
 ALTER TABLE `referral_code` ENABLE KEYS;
 UNLOCK TABLES;
 COMMIT;

@@ -117,8 +117,8 @@ class Connect extends BaseController
                     "version" => "1.0.0",
                 ],
                 "web__dev" => [
-                    "author" => "RDX PREMIUM LOADER",
-                    "shop" => "https://t.me/KAMLESHMODZZ"
+                    "author" => "DEVEL RDX PREMIUM LOADER",
+                    "shop" => "https://t.me/DEVEL_TEAMDARK"
                 ],
             ];
             

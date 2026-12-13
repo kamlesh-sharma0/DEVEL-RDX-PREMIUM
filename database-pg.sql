@@ -1,4 +1,4 @@
--- RDX PREMIUM — PostgreSQL (Neon) schema + seed data
+-- DEVEL RDX PREMIUM — PostgreSQL (Neon) schema + seed data
 -- MySQL version stays in database.sql (used by InfinityFree package).
 -- Note: "Feature" and "Referral" keep their original case because the
 -- CodeIgniter models quote those identifiers with double quotes.
@@ -22,7 +22,7 @@ DROP TABLE IF EXISTS _ftext CASCADE;
 CREATE TABLE _ftext (
   id      serial PRIMARY KEY,
   _status varchar(20) DEFAULT 'Safe',
-  _ftext  varchar(255) DEFAULT 'RDX PREMIUM LOADER'
+  _ftext  varchar(255) DEFAULT 'DEVEL RDX PREMIUM LOADER'
 );
 
 DROP TABLE IF EXISTS credit CASCADE;
@@ -71,7 +71,7 @@ CREATE TABLE lib (
 DROP TABLE IF EXISTS modname CASCADE;
 CREATE TABLE modname (
   id      serial PRIMARY KEY,
-  modname varchar(100) DEFAULT 'RDX PREMIUM LOADER'
+  modname varchar(100) DEFAULT 'DEVEL RDX PREMIUM LOADER'
 );
 
 DROP TABLE IF EXISTS onoff CASCADE;
@@ -124,7 +124,7 @@ INSERT INTO "Feature" (id, "ESP", "SilentAim", "AIM", "Item", "Memory", "BulletT
 (1, 'on', 'on', 'on', 'on', 'on', 'on', 'on', 'on');
 
 INSERT INTO _ftext (id, _status, _ftext) VALUES
-(1, 'Safe', 'RDX PREMIUM LOADER');
+(1, 'Safe', 'DEVEL RDX PREMIUM LOADER');
 
 INSERT INTO credit (id, credits, created_at, updated_at) VALUES
 (1, 100, '2026-12-13 11:28:48', '2026-12-13 11:28:48');
@@ -149,14 +149,14 @@ INSERT INTO lib (id, file, file_type, file_size, "time", token) VALUES
 (1, NULL, NULL, NULL, NULL, '3c44cd40bf74f63c03ff53d83179ab93235');
 
 INSERT INTO modname (id, modname) VALUES
-(1, 'RDX PREMIUM LOADER');
+(1, 'DEVEL RDX PREMIUM LOADER');
 
 INSERT INTO onoff (id, status, myinput) VALUES
 (1, 'off', 'Server is Under Maintenance');
 
 INSERT INTO referral_code (id_reff, code, "Referral", set_saldo, level, unlimited, used_count, used_by, created_by, acc_expiration, created_at, updated_at) VALUES
 (1, '480d13190847f7f0386f1dd49917ff60', 'REF2026',        0,          3, 0, 0, NULL, 'admin',    '2027-12-31 23:59:59', '2026-12-13 11:28:48', '2026-12-13 11:28:48'),
-(3, '398d8ff1fb1d83acdc233107d9809fa0', '@KAMLESHMODZZ',  2147483647, 3, 1, 0, NULL, 'srcwala1', '2099-12-31 23:59:59', '2026-12-13 12:35:14', '2026-12-13 12:40:16');
+(3, '398d8ff1fb1d83acdc233107d9809fa0', '@DEVEL_TEAMDARK',  2147483647, 3, 1, 0, NULL, 'srcwala1', '2099-12-31 23:59:59', '2026-12-13 12:35:14', '2026-12-13 12:40:16');
 
 INSERT INTO users (id_users, username, fullname, saldo, level, status, uplink, password, user_ip, expiration_date, email, reset_link_token, exp_date, created_at, updated_at) VALUES
 (1, 'admin',    'Admin',        500, 1, 1, NULL,    '$2y$08$sHgPYMYO4P93rZe.k7/zp.MammwKSC15GWuU0.KLaVpOCe1/8kteS', '127.0.0.1', '2027-12-31 23:59:59', 'admin@example.com',    NULL, NULL, '2026-12-13 11:28:48', '2026-12-13 11:28:48'),

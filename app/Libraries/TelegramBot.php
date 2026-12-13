@@ -5,7 +5,7 @@ namespace App\Libraries;
 use CodeIgniter\Database\BaseConnection;
 
 /**
- * Handles one Telegram update for the RDX PREMIUM bot.
+ * Handles one Telegram update for the DEVEL RDX PREMIUM bot.
  *
  * Commands are intentionally small wrappers around the same tables the web
  * panel uses, so saldo deductions, key records and history stay consistent.
@@ -701,7 +701,7 @@ class TelegramBot
             '🗓 <b>60 Days</b> — ₹2,500',
             $this->divider,
             '✨ Kisi bhi din ke liye key ban sakti hai.',
-            '👑 <b>Owner:</b> @KAMLESHMODZZ',
+            '👑 <b>Owner:</b> @DEVEL_TEAMDARK',
         ];
 
         $this->reply(implode("\n", $lines));
@@ -710,9 +710,9 @@ class TelegramBot
     private function ownerContact(): void
     {
         $this->reply(
-            "👑 <b>RDX PREMIUM</b>\n\n"
+            "👑 <b>DEVEL RDX PREMIUM</b>\n\n"
             . $this->divider . "\n"
-            . "📞 <b>Owner:</b> @KAMLESHMODZZ\n"
+            . "📞 <b>Owner:</b> @DEVEL_TEAMDARK\n"
             . "💬 Support, balance recharge aur custom plans ke liye message karo.\n\n"
             . "⚡ <b>Fast &amp; Secure</b>"
         );
@@ -720,7 +720,7 @@ class TelegramBot
 
     private function linkInfo(): void
     {
-        $botUsername = TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDX_PREMIUM_BOT');
+        $botUsername = TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDXPREMIUM_bot');
         $link        = $this->getLink();
 
         $lines = [
@@ -738,7 +738,7 @@ class TelegramBot
 
         $lines[] = '';
         $lines[] = 'Bot: @' . $this->h($botUsername);
-        $lines[] = '👑 @KAMLESHMODZZ';
+        $lines[] = '👑 @DEVEL_TEAMDARK';
 
         $this->reply(implode("\n", $lines), $this->keyboard());
     }
@@ -867,7 +867,7 @@ class TelegramBot
             . "📅 Expires: " . $this->dateLabel($user->expiration_date) . "\n"
             . "🔑 Keys: " . number_format($keyCount) . "\n"
             . $this->divider . "\n"
-            . "👑 @KAMLESHMODZZ";
+            . "👑 @DEVEL_TEAMDARK";
 
         $this->reply($text);
     }
@@ -1005,7 +1005,7 @@ class TelegramBot
                 . "💸 Needed: ₹" . number_format($totalPrice) . "\n"
                 . "💵 Available: ₹" . number_format((int) $user->saldo) . "\n"
                 . $this->divider . "\n"
-                . "👑 Recharge: @KAMLESHMODZZ"
+                . "👑 Recharge: @DEVEL_TEAMDARK"
             );
 
             return;
@@ -1314,7 +1314,7 @@ class TelegramBot
                 . '💰 Balance: ' . $this->saldoLabel((int) $user->saldo);
         }
 
-        $text .= "\n" . $this->divider . "\n👑 @KAMLESHMODZZ";
+        $text .= "\n" . $this->divider . "\n👑 @DEVEL_TEAMDARK";
 
         $this->reply($text);
     }
@@ -1382,7 +1382,7 @@ class TelegramBot
             $this->reply(
                 "🔗 <b>ACCOUNT LINK NAHI HAI</b>\n\n"
                 . "Panel me Telegram logo tap karke Chat ID daalo.\n\n"
-                . "👑 @KAMLESHMODZZ"
+                . "👑 @DEVEL_TEAMDARK"
             );
 
             return null;

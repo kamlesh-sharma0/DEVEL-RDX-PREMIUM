@@ -1,4 +1,4 @@
-# RDX PREMIUM LOADER
+# DEVEL RDX PREMIUM LOADER
 
 BGMI / PUBG licence panel built on CodeIgniter 4. Dark obsidian-red interface,
 key generation with per-key phone limits, reseller balances, referrals, and a
@@ -24,8 +24,8 @@ JSON connect API for the mod client.
 
 ## Branding
 
-- Panel name: **RDX PREMIUM** (`BASE_NAME` in `app/Config/Constants.php`)
-- Loader title: **RDX PREMIUM LOADER** (`BASE_NAME_FULL`)
+- Panel name: **DEVEL RDX PREMIUM** (`BASE_NAME` in `app/Config/Constants.php`)
+- Loader title: **DEVEL RDX PREMIUM LOADER** (`BASE_NAME_FULL`)
 - Logo: `public/logo-rdx.svg` — replace it with your own image, or keep the
   file name and drop in a new SVG/PNG.
 

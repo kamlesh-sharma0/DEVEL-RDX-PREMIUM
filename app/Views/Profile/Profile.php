@@ -408,7 +408,7 @@ $rst = $user->username;
     </div>
     <div class="ds posts">
       <h6 title="Number of posts">Uplink <i class="fas fa-comments"></i></h6>
-      <p>RDX PREMIUM</p>
+      <p>DEVEL RDX PREMIUM</p>
     </div>
   </div>
   <div class="ds-skill">

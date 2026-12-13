@@ -347,7 +347,7 @@ class User extends BaseController
             'time' => $this->time,
             'validation' => $validation,
             'tg_link' => $telegramLink,
-            'tg_bot' => \App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDX_PREMIUM_BOT'),
+            'tg_bot' => \App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDXPREMIUM_bot'),
         ];
         return view('User/settings', $data);
     }
@@ -364,7 +364,7 @@ class User extends BaseController
 
         helper('telegram');
 
-        $bot = \App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDX_PREMIUM_BOT');
+        $bot = \App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDXPREMIUM_bot');
         $api = new \App\Libraries\TelegramApi();
 
         if (! $api->isConfigured()) {
@@ -466,7 +466,7 @@ class User extends BaseController
             "✅ <b>ACCOUNT LINKED</b>\n"
             . "━━━━━━━━━━━━━━━━━━━━\n"
             . '👤 Panel user: <b>' . esc($user->username) . "</b>\n"
-            . "⚡ <b>RDX PREMIUM</b>\n"
+            . "⚡ <b>DEVEL RDX PREMIUM</b>\n"
             . "━━━━━━━━━━━━━━━━━━━━\n"
             . "Ab seedha likho: <i>1 din ka key 10 logo ke liye</i>"
         );
@@ -825,7 +825,7 @@ class User extends BaseController
             $newPassword = create_password($password);
             if (isset($newPassword)) {
         include('conn.php');
-        $CompName = "RDX PREMIUM LOADER";
+        $CompName = "DEVEL RDX PREMIUM LOADER";
         $this->userid = session()->userid;
         $this->model = new UserModel();
         $this->user = $this->model->getUser($this->userid);

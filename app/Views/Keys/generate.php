@@ -267,7 +267,7 @@
                 <p class="generate-subtitle">Create license keys for your users</p>
             </div>
             <div class="col-md-4 text-md-end text-center">
-                <img src="<?= base_url('logo-rdx.svg') ?>" alt="RDX PREMIUM Logo" class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                <img src="<?= base_url('logo-rdx.svg') ?>" alt="DEVEL RDX PREMIUM Logo" class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
             </div>
         </div>
     </div>

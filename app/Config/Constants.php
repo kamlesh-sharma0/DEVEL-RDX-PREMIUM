@@ -80,5 +80,5 @@ defined('EXIT__AUTO_MAX')      || define('EXIT__AUTO_MAX', 125); // highest auto
 
 /* ------------------------ My base website constant start ------------------------ */
 
-define('BASE_NAME', 'RDX PREMIUM');
-define('BASE_NAME_FULL', 'RDX PREMIUM LOADER');
+define('BASE_NAME', 'DEVEL RDX PREMIUM');
+define('BASE_NAME_FULL', 'DEVEL RDX PREMIUM LOADER');

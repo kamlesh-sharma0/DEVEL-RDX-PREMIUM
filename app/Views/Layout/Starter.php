@@ -370,9 +370,9 @@
     </div>
     <div id="loader">
 			<div class="loader-ring">
-				<img class="loader-logo" src="<?= base_url('logo-rdx.svg') ?>" alt="RDX PREMIUM">
+				<img class="loader-logo" src="<?= base_url('logo-rdx.svg') ?>" alt="DEVEL RDX PREMIUM">
 			</div>
-			<div class="loader-title">RDX <span>PREMIUM</span> LOADER</div>
+			<div class="loader-title">DEVEL <span>RDX</span> PREMIUM LOADER</div>
 			<div class="loader-bar"><span></span></div>
 		</div>
     <!-- Start menu -->
@@ -423,7 +423,7 @@
                     <p class="small mt-3 mb-0">
                         Chat ID bot ke welcome message me milta hai.
                         <a class="text-info" target="_blank" rel="noopener"
-                           href="https://t.me/<?= esc(\App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDX_PREMIUM_BOT')) ?>">Bot kholo</a>
+                           href="https://t.me/<?= esc(\App\Libraries\TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDXPREMIUM_bot')) ?>">Bot kholo</a>
                     </p>
                 </div>
             </div>
@@ -434,8 +434,8 @@
         <div class="container d-flex justify-content-between align-items-center">
             <small>&copy; <?= date('Y') ?> - <?= BASE_NAME ?></small>
             <div class="social-icons">
-                <a class="text-white text-decoration-none fw-bold" href="https://t.me/KAMLESHMODZZ" target="_blank" rel="noopener">
-                    <i class="bi bi-telegram me-1"></i>DM: @KAMLESHMODZZ
+                <a class="text-white text-decoration-none fw-bold" href="https://t.me/DEVEL_TEAMDARK" target="_blank" rel="noopener">
+                    <i class="bi bi-telegram me-1"></i>DM: @DEVEL_TEAMDARK
                 </a>
             </div>
         </div>

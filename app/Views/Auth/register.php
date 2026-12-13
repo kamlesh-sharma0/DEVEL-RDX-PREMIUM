@@ -16,9 +16,9 @@ include('mail.php');
                 <!-- Logo and Title -->
                 <div class="text-center mb-4">
                     <div class="logo-container mb-3 mx-auto">
-                        <img src="<?= base_url('logo-rdx.svg') ?>" alt="RDX PREMIUM Logo" class="img-fluid rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">
+                        <img src="<?= base_url('logo-rdx.svg') ?>" alt="DEVEL RDX PREMIUM Logo" class="img-fluid rounded-circle" style="width: 100px; height: 100px; object-fit: cover;">
                     </div>
-                    <h5 class="text-dark">RDX PREMIUM</h5>
+                    <h5 class="text-dark">DEVEL RDX PREMIUM</h5>
                 </div>
                 
                 <!-- Registration Form -->
@@ -139,7 +139,7 @@ include('mail.php');
         <p class="text-center mt-3">
             <small class="text-muted">
                 TO BUY PANEL DM HERE:
-                <a href="https://t.me/KAMLESHMODZZ" class="text-info text-decoration-none">@KAMLESHMODZZ</a>
+                <a href="https://t.me/DEVEL_TEAMDARK" class="text-info text-decoration-none">@DEVEL_TEAMDARK</a>
             </small>
         </p>
     </div>

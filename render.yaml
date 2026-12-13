@@ -18,4 +18,4 @@ services:
       - key: TELEGRAM_ALLOWED_IDS
         sync: false
       - key: TELEGRAM_BOT_USERNAME
-        value: RDX_PREMIUM_BOT
+        value: RDXPREMIUM_bot

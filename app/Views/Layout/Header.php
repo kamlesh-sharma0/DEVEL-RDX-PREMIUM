@@ -280,7 +280,7 @@
     <nav class="navbar navbar-expand-md custom-navbar align-middle" role="alert">
         <div class="container px-3">
             <a class="navbar-brand" href="<?= site_url() ?>">
-                <img src="<?= base_url('logo-rdx.svg') ?>" width="50" height="50" class="pulse-on-hover" alt="RDX PREMIUM">
+                <img src="<?= base_url('logo-rdx.svg') ?>" width="50" height="50" class="pulse-on-hover" alt="DEVEL RDX PREMIUM">
                 <span class="ms-2"><?= BASE_NAME ?></span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -296,7 +296,7 @@
                             <a class="nav-link" href="<?= site_url('keys/generate') ?>"><i class="bi bi-plus-circle me-1"></i> Create Key</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="https://t.me/KAMLESHMODZZ" target="_blank" rel="noopener"><i class="bi bi-telegram me-1"></i> DM: @KAMLESHMODZZ</a>
+                            <a class="nav-link" href="https://t.me/DEVEL_TEAMDARK" target="_blank" rel="noopener"><i class="bi bi-telegram me-1"></i> DM: @DEVEL_TEAMDARK</a>
                         </li>
                     </ul>
                     
