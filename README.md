@@ -16,9 +16,15 @@ connect API for the mod client.
 - Private Telegram bot for keys, balance and stats. It understands plain
   Hindi/Hinglish requests such as `1 din ka key 10 logo ke liye`.
 - Bot access is owner-controlled. The owner adds a Chat ID (days + balance),
-  removes it, and can create bot-only referral links with a chosen duration
-  and money. Referrals are redeemed with `/start CODE` and never touch the
-  panel's referral table, so panel and bot referrals stay separate.
+  removes it, and can create bot-only referral links with a chosen duration,
+  money and account level (owner / admin / reseller). Referrals are redeemed
+  with `/start CODE`; a new person first chooses their username, then the bot
+  creates the account. Usernames can be changed later from the bot and the
+  old keys follow the new name. Panel and bot referrals stay separate.
+- Owner-only Telegram card in Settings (`settings#telegram`) and a Telegram
+  logo link in the header connect the owner's Chat ID. No other role sees it.
+- Panel keys use `<username><duration><random>`, for example
+  `develuser1D4B5bKkVF` for a 1-day key, and every key can still be custom.
 - A person who never registered on the panel can still use the bot once the
   owner grants permission; the bot creates a hidden wallet account for them.
 - The Telegram controls are visible only to the owner (`level = 1`) in the
