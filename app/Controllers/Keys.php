@@ -513,7 +513,10 @@ public function startDate(){//Un-used Keys
 
                  // * reseller reduce saldo
                  for($i=1;$i<=$keyCount;$i++){
-              $license = $user->username . (int) $drtn . 'D' . random_string('alnum', 8);
+              $durationCode = ((int) $drtn % 24 === 0)
+                  ? ((int) $drtn / 24) . 'D'
+                  : (int) $drtn . 'H';
+              $license = $user->username . $durationCode . random_string('alnum', 8);
                        $model = $this->model;
 
 if ($twst == "custom") {
