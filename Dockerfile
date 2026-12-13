@@ -17,6 +17,7 @@ WORKDIR /var/www/html
 
 COPY . /var/www/html
 COPY docker/render-env.php /usr/local/bin/render-env.php
+COPY docker/import-schema.php /usr/local/bin/import-schema.php
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 RUN chmod +x /usr/local/bin/entrypoint.sh \
