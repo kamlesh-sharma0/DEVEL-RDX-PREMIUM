@@ -332,18 +332,7 @@ class TelegramBot
         // Permission is granted by the owner inside the bot. A telegram_links
         // row is the permission: it also carries the bot-only account so keys
         // work even when the person never registered on the website.
-        if ($this->getLink()) {
-            return true;
-        }
-
-        $allowed = TelegramApi::envValue('TELEGRAM_ALLOWED_IDS');
-        if ($allowed === '') {
-            return false;
-        }
-
-        $ids = array_map('trim', explode(',', $allowed));
-
-        return in_array($this->telegramId, $ids, true);
+        return (bool) $this->getLink();
     }
 
     /**

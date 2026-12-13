@@ -74,7 +74,6 @@ TELEGRAM_BOT_TOKEN = <new bot token from @BotFather>
 TELEGRAM_WEBHOOK_SECRET = <long random string>
 TELEGRAM_BOT_USERNAME = <your bot username>
 TELEGRAM_OWNER_ID = 8607810430
-TELEGRAM_ALLOWED_IDS = (optional, comma separated)
 ```
 
 Then log in as the owner and open `/telegram/setup` once to register the
