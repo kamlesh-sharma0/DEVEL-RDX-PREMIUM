@@ -136,6 +136,15 @@ class TelegramApi
         ], $extra));
     }
 
+    public function pinChatMessage($chatId, int $messageId, bool $disableNotification = true): array
+    {
+        return $this->call('pinChatMessage', [
+            'chat_id'              => $chatId,
+            'message_id'           => $messageId,
+            'disable_notification' => $disableNotification,
+        ]);
+    }
+
     public function setWebhook(string $url, string $secret): array
     {
         return $this->call('setWebhook', [

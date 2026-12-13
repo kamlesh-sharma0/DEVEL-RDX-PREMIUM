@@ -121,10 +121,12 @@ class TelegramBot
                 $this->ensureOwnerLink();
             }
 
-            if (! $this->isAllowed() && ! $this->isRedeemCommand($this->text) && ! $this->isUsernamePromptReply()) {
-                $this->denyAccess();
+            if (! $this->isAllowed() && ! $this->isUsernamePromptReply()) {
+                if (! $this->isRedeemCommand($this->text)) {
+                    $this->handleNoAccess($this->text);
 
-                return;
+                    return;
+                }
             }
 
             if ($this->text === '') {
@@ -379,20 +381,61 @@ class TelegramBot
      */
     private function isRedeemCommand(string $text): bool
     {
-        return (bool) preg_match('/^\/(?:start|ref)\s+[A-Za-z0-9]{4,16}$/', trim($text));
+        return (bool) preg_match('/^\/(?:start|ref)\s+\S+$/u', trim($text));
     }
 
     private function denyAccess(): void
     {
-        $this->reply(
-            "🔒 <b>BOT ACCESS NAHI HAI</b>\n"
+        $this->askReferralCode();
+    }
+
+    /**
+     * First contact without an approved account: ask for the owner's
+     * referral code. A plain code in the next message is accepted too.
+     */
+    private function handleNoAccess(string $text): void
+    {
+        $text = trim($text);
+
+        if ($text === '' || $text === '/start' || $text === '/ref' || $text === '/help') {
+            $this->askReferralCode();
+
+            return;
+        }
+
+        // A code sent as a plain message, without /start.
+        if (preg_match('/^[A-Za-z0-9]{1,20}$/', $text)) {
+            $this->useReferralCode($text);
+
+            return;
+        }
+
+        $this->askReferralCode();
+    }
+
+    private function askReferralCode(): void
+    {
+        $bot  = TelegramApi::envValue('TELEGRAM_BOT_USERNAME', 'RDXPREMIUM_bot');
+        $text = "🔐 <b>REFERRAL CODE CHAHIYE</b>\n"
             . $this->divider . "\n"
             . '🆔 Aapka Chat ID: <code>' . $this->h($this->telegramId) . "</code>\n\n"
-            . "Permission sirf owner deta hai. Neeche wale owner ko message karo.\n"
-            . "Aapki request owner ko bhej di gayi hai.\n"
-            . $this->divider . "\n"
-            . '👑 <b>Owner:</b> @DEVEL_TEAMDARK',
-            $this->keyboard()
+            . "Bot chalane ke liye owner ka <b>referral code</b> bhejo.\n"
+            . 'Code 4 se 16 letters/numbers ka hota hai.\n\n'
+            . '👑 <b>Owner:</b> @DEVEL_TEAMDARK';
+
+        $this->replyPinned($text, [
+            'reply_markup' => ['inline_keyboard' => [
+                [['text' => '👑 Owner se code lo', 'url' => 'https://t.me/DEVEL_TEAMDARK']],
+                [['text' => '🤖 Bot kholo', 'url' => 'https://t.me/' . rawurlencode($bot)]],
+            ]],
+        ]);
+    }
+
+    private function scoldInvalidCode(): void
+    {
+        $this->reply(
+            "GALI ME BSDK GALT CODE DE RAHA HAI OWNER KO MESSAGE KAR KE REFERAL CODE LE NHI TO TERI GAND MAR LUNGA\n\n"
+            . '👑 Owner: @DEVEL_TEAMDARK'
         );
     }
 
@@ -900,7 +943,11 @@ class TelegramBot
                 : "Neeche ke buttons dabao.")
             . "\n✏️ Custom key aur username change ke buttons bhi hain.";
 
-        $this->reply($text, $this->keyboard());
+        if ($welcome) {
+            $this->replyPinned($text, $this->keyboard());
+        } else {
+            $this->reply($text, $this->keyboard());
+        }
     }
 
     private function prices(): void
@@ -1298,14 +1345,14 @@ class TelegramBot
         $code = strtoupper(trim($code));
 
         if (! preg_match('/^[A-Z0-9]{4,16}$/', $code)) {
-            $this->reply('❌ Referral code galat hai.');
+            $this->scoldInvalidCode();
             return;
         }
 
         $row = $this->db->table('telegram_referrals')->where('code', $code)->get()->getRow();
 
         if (! $row) {
-            $this->reply("❌ Ye referral code exist nahi karta.\nOwner se naya code lo.");
+            $this->scoldInvalidCode();
             return;
         }
 
@@ -1346,7 +1393,7 @@ class TelegramBot
             'used_at' => date('Y-m-d H:i:s'),
         ]);
 
-        $this->reply(
+        $this->replyPinned(
             "✅ <b>REFERRAL ACCEPTED</b>\n"
             . $this->divider . "\n"
             . '🎁 Access: <b>' . (int) $row->days . " din</b>\n"
@@ -2269,17 +2316,31 @@ class TelegramBot
         $this->schemaReady = true;
     }
 
-    private function reply(string $text, array $extra = []): void
+    private function reply(string $text, array $extra = []): ?int
     {
         if ($this->chatId === null) {
-            return;
+            return null;
         }
 
         if (mb_strlen($text) > 4000) {
             $text = mb_substr($text, 0, 3990) . "\n…";
         }
 
-        $this->api->sendMessage($this->chatId, $text, $extra);
+        $sent = $this->api->sendMessage($this->chatId, $text, $extra);
+        $id   = $sent['result']['message_id'] ?? null;
+
+        return is_numeric($id) ? (int) $id : null;
+    }
+
+    /**
+     * Send a message and pin it, so the button menu stays at the top.
+     */
+    private function replyPinned(string $text, array $extra = []): void
+    {
+        $id = $this->reply($text, $extra);
+        if ($id !== null) {
+            $this->api->pinChatMessage($this->chatId, $id);
+        }
     }
 
     private function keyboard(): array
