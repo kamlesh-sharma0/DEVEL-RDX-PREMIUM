@@ -17,19 +17,24 @@ connect API for the mod client.
   Hindi/Hinglish requests such as `1 din ka key 10 logo ke liye`.
 - Bot access is owner-controlled. The owner adds a Chat ID (days + balance),
   removes it, and can create bot-only referral links with a chosen duration,
-  money and account level (owner / admin / reseller). Referrals are redeemed
-  with `/start CODE`; a new person first chooses their username (letters,
-  numbers, spaces, symbols — anything readable), then the bot creates the
-  account. Usernames can be changed later from the bot and the old keys
-  follow the new name. Panel and bot referrals stay separate.
+  money and account level (owner / admin / reseller). Every approved bot user
+  can also create referrals: an owner can hand out any level, an admin can
+  hand out admin/reseller, and a reseller can hand out reseller. The list
+  shows each creator only their own codes; the owner sees all. Referrals are
+  redeemed with `/start CODE`; a new person first chooses their username
+  (letters, numbers, spaces, symbols — anything readable), then the bot
+  creates the account. Usernames can be changed later from the bot and the
+  old keys follow the new name. A creator cannot redeem their own code.
+  Panel and bot referrals stay separate.
 - Owner-only Telegram card in Settings (`settings#telegram`) and a Telegram
   logo link in the header connect the owner's Chat ID. No other role sees it.
 - Panel keys use `<username><duration><random>`, for example
   `develuser1D4B5bKkVF` for a 1-day key, and every key can still be custom.
 - A person who never registered on the panel can still use the bot once the
   owner grants permission; the bot creates a hidden wallet account for them.
-- The Telegram controls are visible only to the owner (`level = 1`) in the
-  panel header and in the bot menu.
+- In the bot menu, referral creation is available to every approved user,
+  while user management and broadcast stay visible only to the bot owner.
+  The panel header keeps its owner-only Telegram controls.
 - Owner-only **Broadcast** sends one message to every approved chat, and every
   incoming bot message is copied to the owner chat (`8607810430` by default).
 - Inline bot menu: buttons stay under their own message instead of covering
