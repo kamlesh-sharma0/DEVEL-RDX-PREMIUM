@@ -53,28 +53,44 @@ class User extends BaseController
     
      public function ref_index()
     {
-        $user = $this->user;
-        
-        if ($this->request->getPost())
-        if (($user->level == 1) || ($user->level == 2)){
-		return $this->reff_action();
-	     }
-	     else {
-	         
-	         return redirect()->to('dashboard')->with('msgWarning','Access Denied!');
-	     }
+        $user  = $this->user;
+        $level = (int) $user->level;
 
-        $mCode = new CodeModel();
+        // Owner and admin can open this page. Resellers cannot create codes.
+        if (! in_array($level, [1, 2], true)) {
+            return redirect()->to('dashboard')->with('msgWarning', 'Access Denied!');
+        }
+
+        if ($this->request->getPost()) {
+            return $this->reff_action();
+        }
+
+        // Admin sees only the reseller codes they created; owner sees all.
+        $createdBy = $level === 1 ? null : (string) session('unames');
+
+        $mCode      = new CodeModel();
         $validation = Services::validation();
-        $sumRow = \Config\Database::connect()->table('referral_code')->selectSum('used_count')->get()->getRowArray();
+        $db         = \Config\Database::connect();
+
+        $sumQuery = $db->table('referral_code');
+        if ($createdBy !== null) {
+            $sumQuery->where('created_by', $createdBy);
+        }
+        $sumRow = $sumQuery->selectSum('used_count')->get()->getRowArray();
+
+        $accLevel = $this->accLevel;
+        if ($level === 2) {
+            $accLevel = [3 => 'Reseller'];
+        }
+
         $data = [
             'title' => 'Referral',
             'user' => $user,
             'time' => $this->time,
-            'code' => $mCode->getCode(),
+            'code' => $mCode->getCode(10, 'DESC', $createdBy),
             'accExpire' => $this->accExpire,
-            'accLevel' => $this->accLevel,
-            'total_code' => $mCode->countAllResults(),
+            'accLevel' => $accLevel,
+            'total_code' => $mCode->countForCreator($createdBy),
             'total_uses' => (int) ($sumRow['used_count'] ?? 0),
             'validation' => $validation
         ];
@@ -84,10 +100,23 @@ class User extends BaseController
 
     private function reff_action()
     {
+        $level = (int) $this->user->level;
+
+        if (! in_array($level, [1, 2], true)) {
+            return redirect()->to('dashboard')->with('msgWarning', 'Access Denied!');
+        }
+
         $saldo = $this->request->getPost('set_saldo');
         $user_expire = $this->request->getPost('accExpire');
-        $accLevel1 = $this->request->getPost('accLevel');
+        $accLevel1 = (int) $this->request->getPost('accLevel');
         $accExpire = $this->time::now()->addDays($user_expire);
+
+        // Admin may create reseller referrals only. Owner may create any.
+        $allowedLevels = $level === 1 ? [1, 2, 3] : [3];
+        if (! in_array($accLevel1, $allowedLevels, true)) {
+            return redirect()->back()->withInput()->with('msgDanger', 'Aap is level ka referral nahi bana sakte.');
+        }
+
         $form_rules = [
             'set_saldo' => [
                 'label' => 'saldo',
@@ -101,6 +130,13 @@ class User extends BaseController
                 'rules' =>  'required|numeric|max_length[2]|greater_than_equal_to[1]',
                 'errors' => [
                      'greater_than_equal_to' => 'Invalid Days, cannot set to expired.'
+                ]
+            ],
+            'accLevel' => [
+                'label' => 'Account Level',
+                'rules' => 'required|in_list[1,2,3]',
+                'errors' => [
+                    'in_list' => 'Invalid account level.'
                 ]
             ]
         ];

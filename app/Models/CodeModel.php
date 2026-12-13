@@ -11,11 +11,22 @@ class CodeModel extends Model
     protected $allowedFields = ['code', 'Referral', 'set_saldo', 'level', 'unlimited', 'used_count', 'used_by', 'created_by', 'acc_expiration'];
     protected $useTimestamps = true;
 
-    public function getCode($limit = 10, $order_by = 'DESC')
+    public function getCode($limit = 10, $order_by = 'DESC', $createdBy = null)
     {
+        if ($createdBy !== null) {
+            $this->where('created_by', $createdBy);
+        }
         $this->limit($limit);
         $this->orderBy($this->primaryKey, $order_by);
         return $this->get()->getResultObject();
+    }
+
+    public function countForCreator($createdBy = null)
+    {
+        if ($createdBy !== null) {
+            $this->where('created_by', $createdBy);
+        }
+        return $this->countAllResults();
     }
 
     public function useReferral($code, $username = true)

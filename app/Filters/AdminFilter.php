@@ -16,7 +16,12 @@ class AdminFilter implements FilterInterface
             $userModel = new UserModel();
             $user = $userModel->getUser($session->userid);
             if ($user) {
-                if ($user->level != 1) {
+                // Admins may create reseller referral codes; every other
+                // admin route stays owner-only.
+                $path = trim($request->getPath(), '/');
+                $adminReferral = ($path === 'admin/create-referral');
+
+                if ($user->level != 1 && ! ($user->level == 2 && $adminReferral)) {
                     return redirect()->to('dashboard')->with('msgWarning', "Access Denied!");
                 }
             }

@@ -17,17 +17,22 @@ connect API for the mod client.
   Hindi/Hinglish requests such as `1 din ka key 10 logo ke liye`.
 - Bot access is owner-controlled. The owner adds a Chat ID (days + balance),
   removes it, and can create bot-only referral links with a chosen duration,
-  money and account level (owner / admin / reseller). Every approved bot user
-  can also create referrals: an owner can hand out any level, an admin can
-  hand out admin/reseller, and a reseller can hand out reseller. The list
-  shows each creator only their own codes; the owner sees all. Referrals are
-  redeemed with `/start CODE`; a new person first chooses their username
-  (letters, numbers, spaces, symbols — anything readable), then the bot
-  creates the account. Usernames can be changed later from the bot and the
-  old keys follow the new name. A creator cannot redeem their own code.
-  Panel and bot referrals stay separate.
+  money and account level (owner / admin / reseller). Referral creation
+  follows the account role: an owner creates any level and sees all codes,
+  an admin creates reseller referrals only and sees their own codes, and a
+  reseller cannot create referrals. Owner-role accounts also get the user
+  list with every linked Chat ID. Each referral shows the username and Chat
+  ID of the person who redeemed it, and the creator is notified when their
+  code is used. Referrals are redeemed with `/start CODE`; a new person first
+  chooses their username (letters, numbers, spaces, symbols — anything
+  readable), then the bot creates the account. Usernames can be changed later
+  from the bot and the old keys follow the new name. A creator cannot redeem
+  their own code. Panel and bot referrals stay separate.
 - Owner-only Telegram card in Settings (`settings#telegram`) and a Telegram
   logo link in the header connect the owner's Chat ID. No other role sees it.
+- The panel referral page follows the same roles: owner creates any level,
+  admin creates reseller codes only and sees the codes they created, and a
+  reseller cannot open the page.
 - Panel keys use `<username><duration><random>`, for example
   `develuser1D4B5bKkVF` for a 1-day key, and every key can still be custom.
 - A person who never registered on the panel can still use the bot once the

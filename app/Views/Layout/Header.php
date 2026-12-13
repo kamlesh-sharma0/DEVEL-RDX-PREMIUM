@@ -352,7 +352,17 @@
                                         <li>
                                             <hr class="dropdown-divider">
                                         </li>
-                                        <?php endif; ?>
+                                    <?php elseif ($user->level == 2) : ?>
+                                        <li class="dropdown-item text-muted">Reseller Tools</li>
+                                        <li>
+                                            <a class="dropdown-item" href="<?= site_url('admin/create-referral') ?>">
+                                                <i class="bi bi-person-plus-fill"></i> Add Resellers
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                    <?php endif; ?>
                                     <li>
                                         <a class="dropdown-item text-danger" href="<?= site_url('logout') ?>">
                                             <i class="bi bi-box-arrow-in-left"></i> Logout

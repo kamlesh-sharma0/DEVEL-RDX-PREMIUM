@@ -262,10 +262,20 @@ class TelegramBot
                     break;
 
                 case 'ref':
+                    if (! $this->canCreateReferral()) {
+                        $this->reply('❌ Reseller referral nahi bana sakta.');
+                        break;
+                    }
+
                     $this->referralMenu();
                     break;
 
                 case 'refnew':
+                    if (! $this->canCreateReferral()) {
+                        $this->reply('❌ Reseller referral nahi bana sakta.');
+                        break;
+                    }
+
                     $this->reply(
                         "🎁 <b>NAYA REFERRAL</b>\n\n"
                         . "REFERRAL\n\n"
@@ -277,8 +287,8 @@ class TelegramBot
                     break;
 
                 case 'perm':
-                    if (! $this->isOwner()) {
-                        $this->reply('❌ Sirf owner permission de sakta hai.');
+                    if ($this->accountLevel() !== 1) {
+                        $this->reply('❌ Sirf owner role user list dekh sakta hai.');
                         break;
                     }
 
@@ -575,7 +585,26 @@ class TelegramBot
      */
     private function canCreateLevel(int $level): bool
     {
-        return in_array($level, [1, 2, 3], true) && $level >= $this->accountLevel();
+        if (! in_array($level, [1, 2, 3], true)) {
+            return false;
+        }
+
+        $mine = $this->accountLevel();
+
+        if ($mine === 1) {
+            return true;
+        }
+
+        if ($mine === 2) {
+            return $level === 3;
+        }
+
+        return false;
+    }
+
+    private function canCreateReferral(): bool
+    {
+        return $this->accountLevel() <= 2;
     }
 
     /**
@@ -952,12 +981,19 @@ class TelegramBot
             ? '👋 Welcome' . ($displayName !== '' ? ', ' . $this->h($displayName) : '') . '!'
             : '❓ Madad';
 
+        $level = $this->accountLevel();
+        $roleLine = $this->isOwner()
+            ? "Owner controls: 🎁 Referral, 👥 Users, 📢 Broadcast."
+            : ($level === 1
+                ? "Owner role: 🎁 Referral aur 👥 Users available hain."
+                : ($level === 2
+                    ? "Admin role: 🎁 Referral sirf Reseller ka bana sakte ho."
+                    : "Neeche ke buttons dabao."));
+
         $text = $heading . "\n\n"
             . 'Aapka Chat ID: <code>' . $this->h($this->telegramId) . "</code>\n"
             . $who . "\n\n"
-            . ($this->isOwner()
-                ? "Owner controls: 🎁 Referral, 👥 Users, 📢 Broadcast."
-                : "Neeche ke buttons dabao.")
+            . $roleLine
             . "\n✏️ Custom key aur username change ke buttons bhi hain.";
 
         if ($welcome) {
@@ -1037,7 +1073,7 @@ class TelegramBot
     private function referralMenu(): void
     {
         $query = $this->db->table('telegram_referrals');
-        if (! $this->isOwner()) {
+        if ($this->accountLevel() !== 1) {
             $query->where('created_by', $this->telegramId);
         }
         $rows  = $query->orderBy('created_at', 'DESC')->limit(10)->get()->getResult();
@@ -1047,25 +1083,42 @@ class TelegramBot
             $lines[] = 'Abhi koi referral nahi hai.';
         } else {
             foreach ($rows as $row) {
-                $status  = ! empty($row->used_by) ? '✅ used' : '🟢 open';
-                $lines[] = '<code>' . $this->h((string) $row->code) . '</code> — '
+                $line = '<code>' . $this->h((string) $row->code) . '</code> — '
                     . (int) $row->days . 'd / ₹' . number_format((int) $row->money)
-                    . ' / ' . $this->levelName((int) ($row->level ?? 3))
-                    . ' — ' . $status;
+                    . ' / ' . $this->levelName((int) ($row->level ?? 3));
+
+                if (! empty($row->used_by)) {
+                    $link = $this->db->table('telegram_links')
+                        ->where('telegram_id', (string) $row->used_by)
+                        ->get()->getRow();
+
+                    $line .= "
+   ✅ Used by: <b>"
+                        . $this->h((string) ($link->username ?? '—'))
+                        . '</b> · <code>' . $this->h((string) $row->used_by) . '</code>';
+                } else {
+                    $line .= ' — 🟢 open';
+                }
+
+                $lines[] = $line;
             }
         }
 
         $lines[] = $this->divider;
         $lines[] = 'Bot referral sirf bot me chalta hai. Panel referral alag rehta hai.';
 
-        $buttons = [[['text' => '➕ Naya referral', 'callback_data' => 'refnew']]];
-        if ($this->isOwner()) {
+        $buttons = [];
+        if ($this->canCreateReferral()) {
+            $buttons[] = [['text' => '➕ Naya referral', 'callback_data' => 'refnew']];
+        }
+        if ($this->accountLevel() === 1) {
             $buttons[] = [['text' => '👥 Users', 'callback_data' => 'perm']];
         }
 
-        $this->reply(implode("\n", $lines), [
-            'reply_markup' => ['inline_keyboard' => $buttons],
-        ]);
+        $this->reply(implode("\n", $lines), $buttons === []
+            ? []
+            : ['reply_markup' => ['inline_keyboard' => $buttons]]
+        );
     }
 
     private function usersMenu(): void
@@ -1089,13 +1142,22 @@ class TelegramBot
 
         $lines[] = $this->divider;
         $lines[] = 'Permission ka matlab: bot chala sakta hai, panel signup ki zarurat nahi.';
+        if (! $this->isOwner()) {
+            $lines[] = 'Ye list sirf dekhne ke liye hai.';
+        }
 
-        $this->reply(implode("\n", $lines), [
-            'reply_markup' => ['inline_keyboard' => [
+        $buttons = [];
+        if ($this->isOwner()) {
+            $buttons = [
                 [['text' => '➕ Permission do', 'callback_data' => 'permnew']],
                 [['text' => '🗑 Permission hatao', 'callback_data' => 'permrm']],
-            ]],
-        ]);
+            ];
+        }
+
+        $this->reply(implode("\n", $lines), $buttons === []
+            ? []
+            : ['reply_markup' => ['inline_keyboard' => $buttons]]
+        );
     }
 
     /**
@@ -1103,6 +1165,12 @@ class TelegramBot
      */
     private function createReferralFromInput(string $text): void
     {
+        if (! $this->canCreateReferral()) {
+            $this->reply('❌ Reseller referral nahi bana sakta.');
+
+            return;
+        }
+
         if (! preg_match('/^(\d{1,4})\s+(\d{1,9})$/', trim($text), $m)) {
             $this->reply("❌ Format: <code>din balance</code>\nExample: <code>7 500</code>");
             return;
@@ -1446,7 +1514,20 @@ class TelegramBot
                 . $this->divider . "\n"
                 . '🎟 Code: <code>' . $this->h($code) . "</code>\n"
                 . '🏅 Level: <b>' . $this->levelName((int) ($row->level ?? 3)) . "</b>\n"
-                . '👤 Account: <b>' . $this->h((string) $user->username) . "</b>\n"
+                . '👤 Username: <b>' . $this->h((string) $user->username) . "</b>\n"
+                . '🆔 Chat ID: <code>' . $this->h($this->telegramId) . '</code>'
+            );
+        }
+
+        // The admin/owner who created the code also gets the new username.
+        $creatorId = (string) ($row->created_by ?? '');
+        if ($creatorId !== '' && $creatorId !== $this->telegramId && $creatorId !== $this->ownerId) {
+            $this->api->sendMessage($creatorId,
+                "🎁 <b>REFERRAL USE HO GAYA</b>\n"
+                . $this->divider . "\n"
+                . '🎟 Code: <code>' . $this->h($code) . "</code>\n"
+                . '🏅 Level: <b>' . $this->levelName((int) ($row->level ?? 3)) . "</b>\n"
+                . '👤 Username: <b>' . $this->h((string) $user->username) . "</b>\n"
                 . '🆔 Chat ID: <code>' . $this->h($this->telegramId) . '</code>'
             );
         }
@@ -2399,13 +2480,22 @@ class TelegramBot
             ],
         ];
 
+        $level = $this->accountLevel();
+
         if ($this->isOwner()) {
             $rows[] = [
                 ['text' => '🎁 Referral', 'callback_data' => 'ref'],
                 ['text' => '👥 Users', 'callback_data' => 'perm'],
             ];
             $rows[] = [['text' => '📢 Broadcast', 'callback_data' => 'broadcast']];
-        } else {
+        } elseif ($level === 1) {
+            // Owner-role account (not the bot owner): referrals + user list.
+            $rows[] = [
+                ['text' => '🎁 Referral', 'callback_data' => 'ref'],
+                ['text' => '👥 Users', 'callback_data' => 'perm'],
+            ];
+        } elseif ($level === 2) {
+            // Admin can only hand out reseller referrals.
             $rows[] = [['text' => '🎁 Referral', 'callback_data' => 'ref']];
         }
 
