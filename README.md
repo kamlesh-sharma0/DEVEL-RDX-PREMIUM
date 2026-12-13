@@ -45,8 +45,9 @@ connect API for the mod client.
   Referral, Users (add / make owner / delete) and Broadcast, admin gets
   reseller referrals only, and reseller gets no referral button. The panel
   header keeps its owner-only Telegram controls.
-- Owner-only **Broadcast** sends one message to every approved chat, and every
-  incoming bot message is copied to the owner chat (`8607810430` by default).
+- Owner-role **Broadcast** sends one message to every approved chat, and every
+  incoming bot message is copied to the main owner chat (`8607810430` by
+  default).
 - Inline bot menu: buttons stay under their own message instead of covering
   the chat, and the old slash-command menu is removed.
 - Blue/black theme that stacks key cards on phones.
